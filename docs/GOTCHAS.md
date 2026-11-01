@@ -17,4 +17,15 @@
   peers are set; peers take the source's power state, not the seed's.
 - **Fence gates turn to face the player when opened** (vanilla). Peer gates align to the source's
   resulting facing, so read the source after the click, not before.
+- **`GameTestHelper.spawn` makes every mob persistent.** Despawn GameTests reset the flag
+  (`DespawnState.evileye_tweaks$forcePersistence(false)`) to start from a natural spawn.
+- **Generating a chunk inside a GameTest deadlocks unless the noise chunk is prebuilt.** The generator asks the
+  live level for structure starts from a worker thread while the server thread waits on the future;
+  `FlatBedrockGameTests` builds the noise chunk first with a zero beardifier.
+- **A fresh `ServerPlayer` ignores ordinary damage for 60 ticks** (spawn protection). Use a damage source
+  that bypasses invulnerability (`genericKill`) when a GameTest needs a hit to land.
+- **Health ratios compare in double.** `4f / 20f <= 0.2` is false in float; `PetRules.isInjured` divides
+  in double so "20%" means 20%.
+- **NeoForge saves the day-time rate in level.dat.** Removing the mod leaves the last rate; reset it with
+  `/neoforge day` if ever needed.
 - **Client-side `useWithoutItem` also runs** for prediction; the hand handler returns early on clients.

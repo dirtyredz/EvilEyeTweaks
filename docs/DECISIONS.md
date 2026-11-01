@@ -2,6 +2,43 @@
 
 Newest first.
 
+## 2026-11-01 - Wave 4 packages nest under entity/ and world/
+
+The plan named seven top-level feature packages (`attributes/`, `pets/`, `trees/`, `worldgen/bedrock/`,
+`time/`, `experience/`, `despawn/`). Beside the existing seven entries that would put fifteen at the
+package root, so they are grouped by what they act on: `entity/{attributes,pets,experience,despawn}` and
+`world/{trees,time,bedrock}`. Each keeps its own mixin package and mixin config.
+
+## 2026-11-01 - Day length through NeoForge's day-time rate
+
+Hourglass advanced the clock itself, took one tick back so vanilla's +1 landed on its value, and sent a
+time packet every tick; clients without Hourglass then saw the sun step. NeoForge 21.1 has a per-level
+rate (`ServerLevel.setDayTimePerTick`) that it saves and syncs, and its clients advance at that rate.
+We set the rate for the current period (and the split value for the one tick that crosses dusk or dawn),
+so time packets go out only when the rate changes. Consequence: the rate is saved in level.dat and stays
+if the mod is removed; `/neoforge day` would be overridden at the next tick. Rejected: Hourglass's
+compensation scheme (per-tick packets, other mods see time minus one during the tick event).
+
+## 2026-11-01 - Owned save formats with read-only conversions
+
+Clumps' `clumpedMap` and Let Me Despawn/Almanac's mob keys are read on load and never written; orbs and mobs
+save under `evileye_tweaks:orb_values` and `evileye_tweaks:despawn`. The converted trial world had five
+clumped orbs and no despawn keys. Keeping the upstream key names would have needed no conversion but would
+leave our data in another mod's format. Rejected: a one-off world converter (the read path converts
+unloaded chunks whenever they load, with no separate step to forget).
+
+## 2026-11-01 - Companion's game rules become config
+
+`companion:petFriendlyFire` (true), `immortalPets` (false) and `alwaysTeleportHorses` (false) were at their
+defaults in the converted world. The first two change nothing at those values and are not implemented;
+the third is `[pets.follow] alwaysTeleportHorses`. Registering game rules in another mod's namespace was
+rejected.
+
+## 2026-11-01 - Keep FallingTree's player tag
+
+`/treefelling toggle` uses the `fallingtree-disabled` player tag, so a player's earlier choice carries over;
+like the `fuelgoeshere` tag, it is a plain string, not an impersonated mod id.
+
 ## 2026-11-01 — Client data goes out as optional payloads and comes in through inter-mod sinks
 
 Tweaks owns the pick-up receipt and food snapshot payloads (server producer and client handler); the

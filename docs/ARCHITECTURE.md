@@ -12,7 +12,11 @@ snapshot holder; there is no central tick handler.
   prediction (vanilla calls `quickMoveStack` on both sides), but it only answers a question; the
   menu's server result is authoritative and no client-side transaction exists.
 - Door propagation runs only for `ServerLevel`s.
-- No saved data and no registry entries. Removing the mod leaves worlds unchanged.
+- No registry entries. Saved data (0.4.0) is limited to entity NBT keys: `evileye_tweaks:orb_values` on
+  experience orbs and `evileye_tweaks:despawn` on mobs that picked something up or came from a spawner;
+  NeoForge itself saves the day-time rate in level.dat. Removing the mod drops the keys (a clump then loads
+  as one vanilla orb of its total, which vanilla saves as a short) and leaves the last day rate set.
+- One command: `/treefelling toggle` (any player; toggles a player tag).
 - Two optional server-to-client payloads (0.3.0): `pickup_receipt` and `food_snapshot`, registered
   `optional()` under protocol "1" and sent only to connections that negotiated them. Vanilla clients
   connect normally.
@@ -63,3 +67,27 @@ PlayerTickEvent.Post -> FoodSnapshot.worthSending(last, now) -> FoodSnapshotPayl
   logout; a respawned player is a new object and gets fresh values.
 - Per-event pick-up copies live in a `WeakHashMap` keyed by the event, removed at the lowest listener.
 - GameTests capture both producers through `captureForTests` hooks instead of sending.
+
+## Entity and world rules (0.4.0)
+
+Every rule runs at the decision it changes; none adds a tick loop over entities or blocks.
+
+| Rule | Seam | Work per occurrence |
+|---|---|---|
+| Attribute limits | `FMLCommonSetupEvent` (both sides) | once per game start |
+| Day length | `LevelTickEvent.Pre` (Overworld, LOWEST) -> `ServerLevel.setDayTimePerTick` | arithmetic; the rate, and NeoForge's time sync, change only around dusk and dawn |
+| Flat bedrock | `VerticalGradientConditionSource.apply` | once per surface-rule build (per chunk) |
+| Orb clumps | `ExperienceOrb` merge, award, touch, save, load | vanilla's once-a-second merge scan; payout O(distinct values) once nothing is left to mend |
+| Despawn | `Mob.setItemSlotAndDropWhenKilled`, `setPersistenceRequired`, the far/idle `checkDespawn` discards, `FinalizeSpawnEvent`, `EnderMan.requiresCustomPersistence`, `ArmorItem.dispenseArmor` | per mob decision; a trial spawner is looked up at its remembered position |
+| Tree felling | `BlockEvent.BreakEvent` | one BFS scan (at most 500 blocks, each position classified once), then the felling |
+| Leaf decay | `NeighborNotifyEvent` (a block became air) -> per-level schedule -> `LevelTickEvent.Post` | six neighbour reads per air change; one check per scheduled leaf |
+| Pets | `PetIndex` (join/leave) feeds `PetTravel` (travel, changed-dimension, clone, respawn events); `PersistentEntitySectionManager.tick` before `processUnloads`; `TamableAnimal.teleportToAroundBlockPos`; `LivingDamageEvent.Post`; `GoalSelector.tick` and `TargetGoal.canContinueToUse`; `PlayerTickEvent.Post` for players carrying a shoulder pet | per event; a player's pets come from the per-level owned-mob index, never from every entity |
+
+```
+log broken (BreakEvent) -> TreeFeller.canFell -> TreeScan.scan(origin, TreeBlocks.classifier) -> TREE?
+    -> size limit -> breakParts, furthest first: CommonHooks.fireBlockBreak, Block.playerDestroy, removeBlock
+    -> hurtAndBreak(broken - 1); vanilla then breaks the clicked log
+```
+
+Conversions read the upstream save formats and write only the owned ones: `LegacyClumpsOrbData`
+(`clumpedMap`) and `LegacyDespawnData` (`almanac_picked_slots`, `letmedespawn_*`).

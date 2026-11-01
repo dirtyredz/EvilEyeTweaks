@@ -72,3 +72,65 @@ jars, hashes and licences: MPL-2.0 and The Unlicense). Server behaviour observed
 Ours: only the absorbed-amount receipt (the take packet covers the rest, see DECISIONS), regardless of
 the `canPickup` result; one food payload with both values, on player tick, per player object, removed
 on logout. Optional payloads, own namespace.
+
+## Wave 4 (0.4.0)
+
+| Jar | SHA-256 | Licence |
+|---|---|---|
+| `attributefix-neoforge-1.21.1-21.1.3.jar` (Darkhax) | `b2b20f3d44e824071284c14de3f4d3323d420e1c450040b339a5c37d2c382ad4` | LGPL-2.1 |
+| `Companion-1.21.1-NeoForge-6.3.0.jar` (Snownee) | `beb3b58710f8897274fe31277fb06cbb86a65ee1198dec7cdbe6f388c1f5f8bc` | All Rights Reserved |
+| `FallingTree-1.21.1-1.21.1.11.jar` (RakSrinaNa) | `b07cb3fe67d1f3bb66daf8836373614153790cfaa8c64fadbf53479d1b33cc54` | LGPL-3.0 |
+| `flatbedrock-neoforge-87.0.0.jar` (Sunekaer) | `0a7dc68a9d0c943bc9451a7ee476cb7f17c5c2facd3c9af188d2d06ea6a7bbbf` | MIT |
+| `hourglass-1.21-1.3.0.0-beta1.jar` (LavaBucket) | `89f0eb655f0e6262775f1007f1ea9d92580dff7b7a167885d8f36df9658e6f9d` | LGPL-3.0-or-later |
+| `Clumps-neoforge-1.21.1-19.0.0.1.jar` (Jaredlll08) | `b524ccdace2ef8fd19f5b2074f7de1103ac5065c52553f064c00e098346c293e` | MIT |
+| `letmedespawn-neoforge-1.21.1-1.26.10.2.jar` (frikinjay) | `62086f1e0dc89bb2d784fb75bf2fea37925a6cc1c24b9b3e3d686f2901183e17` | LGPL-3.0 |
+| `almanac-neoforge-1.21.1-1.26.10.3.jar` (library of Let Me Despawn) | `53367bb59e890bb11975cb9e630996c9c9373b6fe139328da7547c0eca365e22` | LGPL-3.0 |
+
+Behaviour was read from bytecode (`javap`); all code here is our own.
+
+- **AttributeFix:** at load complete, for every `RangedAttribute` reads `config/attributefix/<ns>/<path>.json`
+  (Prickle); only max health, armor, toughness, attack damage and knockback default to `modify_range` with
+  max 1,000,000. The pack's `config/attributefix.json` is the pre-1.21 format and was never read. *Ours:* the
+  same five maxima at common setup (earlier, still before any world).
+- **Companion:** config is Kiwi's `companion-common.yaml` (all defaults). Shoulder: vanilla drops removed in
+  `Player.aiStep`/`hurt`; drops on sleep, powder snow, head under water, fall > 4, hit > 0.5 (raw amount),
+  landing exactly where a jump started. Follow: `teleportToAroundBlockPos` replaced by a 25-try search
+  (3 horizontal, 1 vertical, not adjacent, not in front of the owner, then heightmap/ground fallbacks).
+  Chunk unload: `PersistentEntitySectionManager.tick` before `processUnloads`. Portals/respawn: every loaded
+  entity of the origin level (up to `maxEntityCramming`) owned and following, or leashed to the player.
+  Owned pets need the owner within 3 blocks to use a portal alone. Injured (<= 20%): no target goals, drop
+  monsters/golems, teleport behind the owner on hurt (600-tick cooldown); `isAlliedTo` true for own pets.
+  *Ours, deliberately different:* travellers come from a per-level owned-mob index plus leashed mobs within
+  10 blocks of where the player left (no sweep of every entity); respawn uses the player's real respawn
+  position from `PlayerRespawnEvent`; the End-exit case rides on the respawn event with the portal switch;
+  hits are read from `LivingIncomingDamageEvent`; game rules dropped (see DECISIONS); no debug interaction;
+  no IndyPets check (not in the pack).
+- **FallingTree:** `BlockEvent.BreakEvent`; logs = `#logs` minus `stripped*`; tool = `AxeItem` or `axe_dig`;
+  26-neighbour walk (logs only from logs, same block; warts within 4 horizontally; roots); scan limit
+  counts every tree block, size limit the breakable ones; top breakable log needs one leaf/wart face
+  neighbour; breaks via per-log break event, `playerDestroy`, `removeBlock`; wear `n - 1` plus vanilla's
+  one; leaf breaking via neighbour notifications with a 4-tick countdown. *Ours, deliberately different:*
+  one scan instead of two (FallingTree scanned in its cancel check and again to break); breadth-first
+  depth instead of its stack-like queue order (only matters when durability truncates the felling); a
+  scheduled leaf is checked only if it is still leaves; ties for the top log are deterministic; the
+  toggle command is `/treefelling`; no enchantment (FallingTree ships none).
+- **Flat Bedrock:** mixin on `VerticalGradientConditionSource` accessors: `bedrock_floor` false-at-and-above
+  becomes `aboveBottom(1)`, `bedrock_roof` true-at-and-below `belowTop(1)`. *Ours:* the same anchors, but
+  only where `apply` builds the condition, so the codec round-trips the data-pack values.
+- **Hourglass:** Overworld only; day = tod > 23500 or < 12500; boundary-split step; accumulator in memory;
+  per-tick time packet; minus-one compensation; sleep feature off (vanilla sleep, no clock, no messages);
+  weather effect SLEEPING active even with the feature off. *Ours:* NeoForge day-time rate (see DECISIONS);
+  no `/hourglass` command; no time overflow wrap; other effects (all NEVER) not implemented.
+- **Clumps:** any two live orbs merge; award merges into the first orb in a 1-block box; touch ignores
+  `takeXpDelay`, fires `PickupXp`, sets the delay to 0, pays each (value, count) through Mending, saves
+  `clumpedMap`. Its own `ValueEvent`/`RepairEvent` API had no listener in the pack (closure scan). *Ours:*
+  same rules; vanilla count kept at 1 so vanilla code sees the total; payout stops offering orbs to
+  Mending once nothing is damaged; no API events.
+- **Let Me Despawn:** restores the pre-pick-up persistence after `setItemSlotAndDropWhenKilled` (named mobs and
+  `mobNames` excepted); drops picked slots and an enderman's carried block before the far/idle discards;
+  dispenser armour counts as a pick-up; spawner/trial-spawner mobs flagged at `finalizeSpawn`/spawner hooks and
+  their `setPersistenceRequired` ignored; trial mobs held while their spawner counts them (a 7x7-chunk search
+  when the spawner position is unknown). *Ours:* spawner flags from `FinalizeSpawnEvent` (NeoForge fires it for
+  every spawner spawn, with the trial spawner block entity); an unknown trial position counts as released
+  instead of searching chunks; no `equipItemIfPossible` hook (vanilla routes through the hooked method); no
+  commands or config menu.
