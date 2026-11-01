@@ -15,5 +15,11 @@
   "evileye_tweaks.configuration.recursiveOpeningMaxBlocksDistance": "Chain distance",
   "evileye_tweaks.configuration.recursiveOpeningMaxBlocksDistance.tooltip": "Chained doors must be closer than this many blocks to the one used.",
   "evileye_tweaks.configuration.doorBlockBlacklist": "Excluded blocks",
-  "evileye_tweaks.configuration.doorBlockBlacklist.tooltip": "Block ids (namespace:path) that never sync."
+  "evileye_tweaks.configuration.doorBlockBlacklist.tooltip": "Block ids (namespace:path) that never sync.",
+  "evileye_tweaks.configuration.pickup": "Pick-up receipts",
+  "evileye_tweaks.configuration.backpackReceipts": "Report items taken by backpacks",
+  "evileye_tweaks.configuration.backpackReceipts.tooltip": "Tell clients with Evil Eye Client about items a backpack or similar mod took while they were being picked up, so the pick-up log shows them too.",
+  "evileye_tweaks.configuration.food": "Food values",
+  "evileye_tweaks.configuration.syncFoodSnapshots": "Send saturation and exhaustion",
+  "evileye_tweaks.configuration.syncFoodSnapshots.tooltip": "Send each player's saturation and exhaustion to clients with Evil Eye Client when they change, so food overlays show the real values."
 }

@@ -21,9 +21,13 @@ public final class TweaksConfig {
     private static final ModConfigSpec.BooleanValue ENABLE_RECURSIVE;
     private static final ModConfigSpec.IntValue RADIUS;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> BLACKLIST;
+    private static final ModConfigSpec.BooleanValue BACKPACK_RECEIPTS;
+    private static final ModConfigSpec.BooleanValue SYNC_FOOD_SNAPSHOTS;
 
     private static volatile FurnaceSettings furnace = FurnaceSettings.DEFAULT;
     private static volatile DoorSettings doors = DoorSettings.DEFAULT;
+    private static volatile PickupSettings pickup = PickupSettings.DEFAULT;
+    private static volatile FoodSettings food = FoodSettings.DEFAULT;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -64,6 +68,22 @@ public final class TweaksConfig {
                 .defineListAllowEmpty("doorBlockBlacklist", List.of(), () -> "minecraft:oak_door",
                         value -> value instanceof String s && s.contains(":"));
         builder.pop();
+
+        builder.push("pickup");
+        BACKPACK_RECEIPTS = builder
+                .comment("Tell clients with Evil Eye Client about items a backpack or similar mod took from an item",
+                        "entity while it was being picked up, so the pick-up log shows them too.")
+                .translation("evileye_tweaks.configuration.backpackReceipts")
+                .define("backpackReceipts", PickupSettings.DEFAULT.backpackReceipts());
+        builder.pop();
+
+        builder.push("food");
+        SYNC_FOOD_SNAPSHOTS = builder
+                .comment("Send each player's saturation and exhaustion to clients with Evil Eye Client when they change,",
+                        "so food overlays show the real values.")
+                .translation("evileye_tweaks.configuration.syncFoodSnapshots")
+                .define("syncFoodSnapshots", FoodSettings.DEFAULT.syncFoodSnapshots());
+        builder.pop();
         SPEC = builder.build();
     }
 
@@ -78,6 +98,14 @@ public final class TweaksConfig {
         return doors;
     }
 
+    public static PickupSettings pickup() {
+        return pickup;
+    }
+
+    public static FoodSettings food() {
+        return food;
+    }
+
     /** Replaces the furnace snapshot; GameTests use this around a batch, then {@link #reload()}. */
     public static void applyFurnace(FurnaceSettings settings) {
         furnace = settings;
@@ -88,11 +116,23 @@ public final class TweaksConfig {
         doors = settings;
     }
 
+    /** Replaces the pick-up snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyPickup(PickupSettings settings) {
+        pickup = settings;
+    }
+
+    /** Replaces the food snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyFood(FoodSettings settings) {
+        food = settings;
+    }
+
     /** Rebuilds every snapshot from the loaded spec (defaults until the file has loaded). */
     public static void reload() {
         if (!SPEC.isLoaded()) {
             furnace = FurnaceSettings.DEFAULT;
             doors = DoorSettings.DEFAULT;
+            pickup = PickupSettings.DEFAULT;
+            food = FoodSettings.DEFAULT;
             return;
         }
         furnace = new FurnaceSettings(FORCE_FUEL_ROUTING.get());
@@ -102,6 +142,8 @@ public final class TweaksConfig {
         }
         doors = new DoorSettings(ENABLE_DOORS.get(), ENABLE_FENCE_GATES.get(), ENABLE_TRAPDOORS.get(),
                 ENABLE_RECURSIVE.get(), RADIUS.get(), blacklist);
+        pickup = new PickupSettings(BACKPACK_RECEIPTS.get());
+        food = new FoodSettings(SYNC_FOOD_SNAPSHOTS.get());
     }
 
     public static void onConfigEvent(ModConfigEvent event) {
