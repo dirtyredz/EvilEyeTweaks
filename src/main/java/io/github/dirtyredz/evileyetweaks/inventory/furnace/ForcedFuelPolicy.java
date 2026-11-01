@@ -1,4 +1,4 @@
-package io.github.dirtyredz.evileyetweaks.furnace;
+package io.github.dirtyredz.evileyetweaks.inventory.furnace;
 
 /**
  * Decides whether a shift-clicked stack should skip the furnace's "can this be smelted?" preference so

@@ -1,4 +1,4 @@
-package io.github.dirtyredz.evileyetweaks.furnace;
+package io.github.dirtyredz.evileyetweaks.inventory.furnace;
 
 import io.github.dirtyredz.evileyetweaks.config.TweaksConfig;
 import net.minecraft.core.registries.Registries;

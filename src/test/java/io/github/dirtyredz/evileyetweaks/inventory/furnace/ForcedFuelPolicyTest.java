@@ -1,4 +1,4 @@
-package io.github.dirtyredz.evileyetweaks.furnace;
+package io.github.dirtyredz.evileyetweaks.inventory.furnace;
 
 import org.junit.jupiter.api.Test;
 
