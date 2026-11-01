@@ -5,7 +5,7 @@ Settings: `config/evileye_tweaks-common.toml`. Since 0.3.0 the server also produ
 for Evil Eye Client (pick-up receipts, food snapshots); clients without it never receive them. Since
 0.4.0 the mod also holds the pack-wide gameplay rules below (attributes through despawning).
 
-## Forced-fuel routing (`furnace/`, since 0.1.0)
+## Forced-fuel routing (`inventory/furnace/`, since 0.1.0)
 
 Shift-clicking a stack from the player inventory into a furnace, smoker or blast furnace (and any
 modded menu that inherits `AbstractFurnaceMenu.quickMoveStack`):
@@ -98,7 +98,9 @@ The server half of Evil Eye Client's food overlays (replacing AppleSkin's sync).
 
 On the client, the payload handlers pass the values to sinks a client mod registers through inter-mod
 messages (`pickup_receipts`: `Consumer<ItemStack>`; `food_snapshots`: `BiConsumer<Float, Float>`), so
-no mod compiles against another. Without a registered sink the payloads are dropped.
+no mod compiles against another. Without a registered sink the payloads are dropped. Since 0.5.0 the
+hand-off also runs the other way: a client mod's `crafting_sender` message (a `Consumer<BiPredicate<String,
+Integer>>`) receives this mod's crafting sender on a physical client.
 
 ## Attribute limits (`entity/attributes/`, since 0.4.0)
 
@@ -180,3 +182,27 @@ Let Me Despawn 1.26.10.2 with the pack's settings (`[despawn]`):
 - Mobs from monster spawners (blocks and minecarts) ignore later persistence requests unless named. Mobs
   from trial spawners are not made persistent and despawn once their trial spawner no longer counts them.
 - Peaceful-difficulty despawning is vanilla. Saves from Let Me Despawn/Almanac convert on load.
+
+## Crafting-grid actions (`inventory/crafting/`, since 0.5.0; server half of the Crafting Tweaks replacement)
+
+Evil Eye Client's crafting keys and result right-click send `evileye_tweaks:crafting_action` (optional,
+server-bound: menu id, action, menu slot). The server checks that the menu is the player's open, valid menu
+and that the feature is on, then acts; a stale or invalid request does nothing.
+
+- Grids: any menu showing one `CraftingContainer` (crafting table, player inventory, modded menus built the
+  same way). Rotate (clockwise and back) turns square grids; balance evens each item over the cells already
+  holding it; spread also fills empty cells (the most concentrated item gets them); clear moves the grid into
+  the inventory and leaves what does not fit, force clear drops it at the player. Totals never change.
+- Refill last: the pattern of each player's latest craft (recorded when the result is taken) is refilled from
+  the main inventory, one item per cell, or as many rounds as fit; cells holding something else are skipped.
+- Compress: the hovered player-inventory stack is crafted 3x3 (else 2x2) into what the server's recipes make,
+  once, as far as that stack goes, or for every stack of that item; results the denylist names (sandstone and
+  iron trapdoor) are never made. Decompress: one item alone in the grid, into its parts. A craft whose
+  result and remainders would not fit is not made. With `compressRequiresCraftingGrid` (pack: on) only while
+  a crafting grid is open.
+- Stack crafting: repeats the vanilla result click until the cursor holds a full stack or the grid runs out,
+  so the menu consumes inputs, returns remainders and fires crafting events itself.
+- Settings: `[crafting] craftingActions = true`, `compressRequiresCraftingGrid = true`,
+  `compressDenylist = ["minecraft:sandstone", "minecraft:iron_trapdoor"]`.
+- Not covered: modded grids with their own containers (AE2 terminals and the other Crafting Tweaks grid
+  providers), "transfer to grid".

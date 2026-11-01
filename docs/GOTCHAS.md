@@ -29,3 +29,10 @@
 - **NeoForge saves the day-time rate in level.dat.** Removing the mod leaves the last rate; reset it with
   `/neoforge day` if ever needed.
 - **Client-side `useWithoutItem` also runs** for prediction; the hand handler returns early on clients.
+- **A crafting menu without a real block access never computes a result.** `CraftingMenu.slotsChanged` runs
+  through its `ContainerLevelAccess`; GameTests bind menus to a placed crafting table, never
+  `ContainerLevelAccess.NULL`.
+- **`ItemCraftedEvent` fires before the grid is consumed.** `LastCraft` records the pattern there; anything
+  that needs the post-craft grid must not use that event.
+- **Protocol version 2.** 0.5.0 adds `crafting_action` and bumps `TweaksNetwork.PROTOCOL_VERSION`; mixed
+  0.4/0.5 client and server simply negotiate no Tweaks payloads (all are optional).

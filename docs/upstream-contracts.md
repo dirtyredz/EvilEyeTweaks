@@ -134,3 +134,19 @@ Behaviour was read from bytecode (`javap`); all code here is our own.
   every spawner spawn, with the trial spawner block entity); an unknown trial position counts as released
   instead of searching chunks; no `equipItemIfPossible` hook (vanilla routes through the hooked method); no
   commands or config menu.
+
+## Crafting Tweaks 21.1.11 (server half, 0.5.0)
+
+| Jar | SHA-256 | Licence |
+|---|---|---|
+| `craftingtweaks-neoforge-1.21.1-21.1.11.jar` (BlayTheNinth) | `0964fefc4a07120a53232b2d934fac4baf15fdaa99b69add30a18a642bc1cf98` | All Rights Reserved (not decompiled) |
+| `balm-neoforge-1.21.1-21.0.66.jar` (its library) | `6be660e1f6d169553bf44f66d4f78bb9e96a1d66ce108d9608819e3ce6bfba34` | All Rights Reserved |
+
+Behaviour from the pack's `config/craftingtweaks-common.toml` ([common] compressRequiresCraftingGrid true,
+compressDenylist sandstone and iron trapdoor; [client] mode HOTKEYS, rightClickCraftsStack, hide the vanilla
+crafting guide), the jar's language file (action names) and the keys saved in the pack's instances. Ours
+implements every keyed action except "transfer to grid" (unbound in the pack), with original algorithms:
+3x3-then-2x2 compress with the denylist applied to results, fit-before-craft so nothing is dropped, balance
+and spread as pure count redistributions, refill from a server-recorded pattern, stack crafting through
+vanilla result clicks. The jar's bundled grid definitions (AE2, Extended Crafting, Tom's Storage, Storage
+Network) are not ported.

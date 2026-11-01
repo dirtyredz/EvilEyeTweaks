@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-11-01 - Crafting actions run here; the client mod only asks (0.5.0)
+
+Crafting Tweaks' grid actions are server work (they move items), so they live in `inventory/crafting/` and
+Evil Eye Client sends requests. Tweaks owns the payload and hands the client mod a plain
+`BiPredicate<String, Integer>` sender by inter-mod message, keeping both mods free of compile dependencies.
+Stack crafting repeats vanilla's result click instead of a second crafting algorithm. Furnace routing moved
+to `inventory/furnace/` beside it so the package root stays at ten entries. **Rejected:** a client-side
+implementation through clicks (rotate, balance and compress cannot be expressed as vanilla clicks without
+many round trips and races); per-mod grid providers (no pack-used grid needs them yet).
+
 ## 2026-11-01 - Wave 4 packages nest under entity/ and world/
 
 The plan named seven top-level feature packages (`attributes/`, `pets/`, `trees/`, `worldgen/bedrock/`,

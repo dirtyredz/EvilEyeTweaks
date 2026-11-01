@@ -12,6 +12,7 @@ no code or assets were copied from any of them):
 | Forced fuels (coal, charcoal) shift-click into the furnace fuel slot | Fuel Goes Here 1.2.0 | 0.1.0 |
 | Paired doors (and optionally fence gates and trapdoors) open together | Double Doors 7.5 (and its library, Collective) | 0.2.0 |
 | Pick-up receipts and food snapshots for Evil Eye Client | Pick Up Notifier and AppleSkin server halves | 0.3.0 |
+| Crafting-grid actions for Evil Eye Client's crafting keys | Crafting Tweaks 21.1.11 server half (and Balm) | 0.5.0 |
 | Raised attribute caps | AttributeFix 21.1.3 (and Bookshelf, Prickle) | 0.4.0 |
 | Pet rules: shoulder pets, following, portals, injured pets | Companion 6.3.0 (and Kiwi) | 0.4.0 |
 | Whole-tree felling and fast leaf decay | FallingTree 1.21.1.11 | 0.4.0 |

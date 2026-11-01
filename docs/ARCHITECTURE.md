@@ -17,6 +17,10 @@ snapshot holder; there is no central tick handler.
   NeoForge itself saves the day-time rate in level.dat. Removing the mod drops the keys (a clump then loads
   as one vanilla orb of its total, which vanilla saves as a short) and leaves the last day rate set.
 - One command: `/treefelling toggle` (any player; toggles a player tag).
+- One optional client-to-server payload (0.5.0): `crafting_action`. The server never trusts the request beyond
+  "which action, which slot": it re-reads the open menu and moves only real items. `inventory/crafting/client/
+  CraftingSender` is the only class that touches client code; `ClientSinks` links it only on a physical
+  client, when Evil Eye Client asks for it.
 - Two optional server-to-client payloads (0.3.0): `pickup_receipt` and `food_snapshot`, registered
   `optional()` under protocol "1" and sent only to connections that negotiated them. Vanilla clients
   connect normally.
