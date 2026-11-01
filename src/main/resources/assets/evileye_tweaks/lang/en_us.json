@@ -1,0 +1,6 @@
+{
+  "evileye_tweaks.configuration.title": "Evil Eye Tweaks",
+  "evileye_tweaks.configuration.furnace": "Furnace fuel routing",
+  "evileye_tweaks.configuration.forceFuelRouting": "Shift-click forced fuels into the fuel slot",
+  "evileye_tweaks.configuration.forceFuelRouting.tooltip": "Items in the fuelgoeshere:forced_fuels tag (coal and charcoal by default) go to the fuel slot when shift-clicked, even if they can also be smelted. A full fuel slot, or one holding a different item, keeps the normal routing."
+}

@@ -1,0 +1,50 @@
+{
+  "modId": "evileye_tweaks",
+  "mainPackage": "io.github.dirtyredz.evileyetweaks",
+  "profile": "neoforge-1.21.1",
+  "releaseBranch": "main",
+  "datagen": false,
+  "gametests": true,
+  "packSide": "both",
+  "jar": {
+    "requiredEntries": [
+      "META-INF/LICENSE",
+      "META-INF/neoforge.mods.toml",
+      "evileye_tweaks.furnace.mixins.json",
+      "data/fuelgoeshere/tags/item/forced_fuels.json",
+      "assets/evileye_tweaks/lang/en_us.json"
+    ],
+    "forbiddenEntries": [
+      "META-INF/mods.toml",
+      "data/evileye_tweaks/structure/**",
+      "data/evileye_tweaks/recipe/**",
+      "**/*GameTests.class",
+      "**/GameTestFixtures.class"
+    ],
+    "manifestExcludes": [
+      "MixinConfigs"
+    ],
+    "entryContains": [
+      {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "modId=\"evileye_tweaks\""
+      },
+      {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "config=\"evileye_tweaks.furnace.mixins.json\""
+      },
+      {
+        "entry": "evileye_tweaks.furnace.mixins.json",
+        "contains": "\"compatibilityLevel\": \"JAVA_21\""
+      },
+      {
+        "entry": "data/fuelgoeshere/tags/item/forced_fuels.json",
+        "contains": "minecraft:charcoal"
+      },
+      {
+        "entry": "META-INF/LICENSE",
+        "contains": "MIT License"
+      }
+    ]
+  }
+}
