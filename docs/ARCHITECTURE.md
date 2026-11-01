@@ -1,0 +1,47 @@
+# Architecture
+
+## Shape
+
+One mod, independent feature packages. Each feature owns a pure policy, a thin adapter to the game,
+and its own mixin package and mixin config. Nothing is shared between features except the config
+snapshot holder; there is no central tick handler.
+
+## Side and data boundaries
+
+- All decisions run on the logical server. The furnace policy also runs during client-side menu
+  prediction (vanilla calls `quickMoveStack` on both sides), but it only answers a question; the
+  menu's server result is authoritative and no client-side transaction exists.
+- Door propagation runs only for `ServerLevel`s.
+- No saved data, no network payloads, no registry entries. Removing the mod leaves worlds unchanged.
+- Settings are read from immutable snapshots (`TweaksConfig.furnace()` / `doors()`), rebuilt on
+  config load/reload.
+
+## Fuel routing
+
+`AbstractFurnaceMenu.quickMoveStack` asks `canSmelt(stack)` to decide whether a stack prefers the input
+slot. The mixin wraps that one call (MixinExtras `@WrapOperation`, required count 1) and answers
+"no" when `ForcedFuelPolicy` says a forced fuel should go to the fuel slot. The menu then takes its
+own fuel branch. The adapter (`FurnaceRoutingHooks`) only gathers facts: is it fuel (the menu's own
+`isFuel`), is it tagged, what is in slot 1. It never moves items.
+
+## Door sync
+
+```
+hand (BlockStateBase.useWithoutItem RETURN) ─┐
+villager (InteractWithDoor seams)            ├─> DoorPropagationService.propagate(level, pos, open, cause)
+redstone (NeighborNotifyEvent)               ┘        │
+                                                      ├─ DoorClassifier.describe(seed)      settings, class, blacklist, upper→lower
+                                                      ├─ DoorOperationGuard.enter(dimension) re-entry refused per level
+                                                      ├─ DoorGraphPolicy.collect(...)        pure BFS, strict radius, visited set
+                                                      │     member = isLoaded && supported && same display name (cached per block)
+                                                      └─ DoorMutationAdapter.apply(peer)     door setOpen / trapdoor OPEN / parallel gate OPEN+FACING
+```
+
+- The hand trigger compares the immutable pre-click state (`this`) with the world after the click, so
+  only a real `OPEN` change propagates. Crouch and `canOpenByHand` are checked before propagating.
+- The villager seams use the methods' own arguments: `rememberDoorToClose` (HEAD, the door is already
+  open) and the single `DoorBlock.setOpen` call in `closeDoorsThatIHaveOpenedOrPassedThrough`
+  (wrapped, then propagated with the same `open` value).
+- The redstone trigger finds the seed next to the source, asks the level-scoped
+  `RedstoneTransitionTracker` whether this is a new transition, and propagates the source's power
+  state. The tracker and guard are cleared on level unload.
