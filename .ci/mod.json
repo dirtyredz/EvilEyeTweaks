@@ -11,6 +11,7 @@
       "META-INF/LICENSE",
       "META-INF/neoforge.mods.toml",
       "evileye_tweaks.furnace.mixins.json",
+      "evileye_tweaks.doors.mixins.json",
       "data/fuelgoeshere/tags/item/forced_fuels.json",
       "assets/evileye_tweaks/lang/en_us.json"
     ],
@@ -34,7 +35,15 @@
         "contains": "config=\"evileye_tweaks.furnace.mixins.json\""
       },
       {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "config=\"evileye_tweaks.doors.mixins.json\""
+      },
+      {
         "entry": "evileye_tweaks.furnace.mixins.json",
+        "contains": "\"compatibilityLevel\": \"JAVA_21\""
+      },
+      {
+        "entry": "evileye_tweaks.doors.mixins.json",
         "contains": "\"compatibilityLevel\": \"JAVA_21\""
       },
       {

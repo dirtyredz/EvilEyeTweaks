@@ -13,6 +13,9 @@ description='''${mod_description}'''
 [[mixins]]
 config="${mod_id}.furnace.mixins.json"
 
+[[mixins]]
+config="${mod_id}.doors.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

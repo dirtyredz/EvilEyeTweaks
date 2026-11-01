@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.dirtyredz.evileyetweaks.doors.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockStateInteractionMixin",
+    "TrapDoorTypeAccessor",
+    "VillagerDoorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
