@@ -1,7 +1,8 @@
 # Features
 
 All behaviour runs on the logical server; clients without the mod still see the results.
-Settings: `config/evileye_tweaks-common.toml`.
+Settings: `config/evileye_tweaks-common.toml`. Since 0.3.0 the server also produces two kinds of data
+for Evil Eye Client (pick-up receipts, food snapshots); clients without it never receive them.
 
 ## Forced-fuel routing (`furnace/`, since 0.1.0)
 
@@ -66,3 +67,34 @@ Settings (`[doors]`, defaults = Double Doors 7.5 defaults):
 
 Not carried over: Double Doors' Quark compatibility check (Quark is not in the pack) and its arm swing
 on sync (vanilla already swings for the click).
+
+## Pick-up receipts (`pickup/`, since 0.3.0)
+
+The server half of Evil Eye Client's pick-up log (replacing Pick Up Notifier's server side).
+
+- During `ItemEntityPickupEvent.Pre` the stack is copied first (highest priority) and compared last
+  (lowest priority). Whatever another listener took in between (a backpack, Dank Storage's pick-up
+  modes), or the whole stack when a listener discarded the entity, is sent to that player as a
+  receipt (the stack, its count being the amount).
+- What reaches the player inventory is not receipted: the vanilla take packet already reports it, with
+  NeoForge's real amount (partial pick-ups included).
+- Sent only to clients that negotiated the optional `evileye_tweaks:pickup_receipt` payload. Nothing
+  moves or changes items.
+- Setting: `[pickup] backpackReceipts = true`.
+
+## Food snapshots (`food/`, since 0.3.0)
+
+The server half of Evil Eye Client's food overlays (replacing AppleSkin's sync).
+
+- After each player tick, the player's saturation and exhaustion are sent when they changed since the
+  last values that player received (any saturation change; exhaustion steps of 0.01 or more). A new
+  login or respawn sends fresh values.
+- Sent only to clients that negotiated `evileye_tweaks:food_snapshot`. The client never writes them
+  into its food data; vanilla's own sync is unchanged.
+- Setting: `[food] syncFoodSnapshots = true`.
+
+## Client hand-off (`integration/`, since 0.3.0)
+
+On the client, the payload handlers pass the values to sinks a client mod registers through inter-mod
+messages (`pickup_receipts`: `Consumer<ItemStack>`; `food_snapshots`: `BiConsumer<Float, Float>`), so
+no mod compiles against another. Without a registered sink the payloads are dropped.

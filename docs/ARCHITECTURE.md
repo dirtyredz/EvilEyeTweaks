@@ -12,7 +12,10 @@ snapshot holder; there is no central tick handler.
   prediction (vanilla calls `quickMoveStack` on both sides), but it only answers a question; the
   menu's server result is authoritative and no client-side transaction exists.
 - Door propagation runs only for `ServerLevel`s.
-- No saved data, no network payloads, no registry entries. Removing the mod leaves worlds unchanged.
+- No saved data and no registry entries. Removing the mod leaves worlds unchanged.
+- Two optional server-to-client payloads (0.3.0): `pickup_receipt` and `food_snapshot`, registered
+  `optional()` under protocol "1" and sent only to connections that negotiated them. Vanilla clients
+  connect normally.
 - Settings are read from immutable snapshots (`TweaksConfig.furnace()` / `doors()`), rebuilt on
   config load/reload.
 
@@ -45,3 +48,18 @@ redstone (NeighborNotifyEvent)               ┘        │
 - The redstone trigger finds the seed next to the source, asks the level-scoped
   `RedstoneTransitionTracker` whether this is a new transition, and propagates the source's power
   state. The tracker and guard are cleared on level unload.
+
+## Producers for Evil Eye Client (0.3.0)
+
+```
+ItemEntityPickupEvent.Pre  HIGHEST: copy stack --+  (other listeners: backpacks absorb)
+                           LOWEST:  compare -----+-> PickupReceiptPolicy.absorbed -> PickupReceiptPayload --+
+PlayerTickEvent.Post -> FoodSnapshot.worthSending(last, now) -> FoodSnapshotPayload ------------------------+
+                                                                                                             v
+                                        client: payload handler -> integration/ClientSinks -> client mod sink (IMC)
+```
+
+- Last-sent food snapshots are kept in a `WeakHashMap` keyed by the player object and removed on
+  logout; a respawned player is a new object and gets fresh values.
+- Per-event pick-up copies live in a `WeakHashMap` keyed by the event, removed at the lowest listener.
+- GameTests capture both producers through `captureForTests` hooks instead of sending.

@@ -10,6 +10,7 @@ It replaces upstream mods with independent implementations of the behaviour the 
 |---|---|---|
 | Forced fuels (coal, charcoal) shift-click into the furnace fuel slot | Fuel Goes Here 1.2.0 | 0.1.0 |
 | Paired doors (and optionally fence gates and trapdoors) open together | Double Doors 7.5 (and its library, Collective) | 0.2.0 |
+| Pick-up receipts and food snapshots for Evil Eye Client | Pick Up Notifier and AppleSkin server halves | 0.3.0 |
 
 Exact behaviour, settings and boundaries: [FEATURES.md](FEATURES.md). Upstream evidence and
 deliberate differences: [docs/upstream-contracts.md](docs/upstream-contracts.md).
@@ -27,7 +28,7 @@ structures and test-only recipes live in `src/gameTest/` and never reach the rel
 
 ## Configuration
 
-`config/evileye_tweaks-common.toml` (furnace and door switches). Defaults match the upstream mods'
+`config/evileye_tweaks-common.toml` (furnace, door, pick-up receipt and food snapshot switches). Defaults match the upstream mods'
 defaults; see FEATURES.md.
 
 ## Release

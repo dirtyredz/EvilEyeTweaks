@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-11-01 — Client data goes out as optional payloads and comes in through inter-mod sinks
+
+Tweaks owns the pick-up receipt and food snapshot payloads (server producer and client handler); the
+client handler passes immutable values to sinks Evil Eye Client registers by inter-mod message. Neither
+mod is on a Maven repository, so a compile dependency could not resolve on CI; IMC needs no shared
+classes. Rejected: registering the same payload ids in both mods, reflection, a published API jar.
+
+## 2026-11-01 — Receipts only for what other mods absorb
+
+Pick Up Notifier predicted partial pick-ups on the server because Forge reported the whole stack.
+NeoForge 21.1 reports the real amount in the take packet, so the client logs inventory pick-ups from
+that and receipts cover only what a backpack took during the event. Rejected: porting the free-slot
+prediction (less exact, and it needed client-side de-duplication).
+
 ## 2026-11-01 — Redstone transitions are level-scoped, not alternating caches
 
 Double Doors keeps two global (dimensionless) position caches and processes every second button

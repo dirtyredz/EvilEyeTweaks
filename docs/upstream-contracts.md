@@ -55,3 +55,20 @@ Ours, deliberately different:
   positions, which loads chunks).
 - Trapdoors: a waterlogged trapdoor also schedules its water tick, as vanilla's own toggle does.
 - Dropped: the Quark compatibility check (no Quark in the pack) and the extra arm swing.
+
+## Pick Up Notifier 21.1.1 and AppleSkin 3.0.9 (server halves, 0.3.0)
+
+Studied as part of Evil Eye Client's contracts (see that repo's `docs/upstream-contracts.md` for the
+jars, hashes and licences: MPL-2.0 and The Unlicense). Server behaviour observed:
+
+- Pick Up Notifier: `ItemEntityPickupEvent.Pre` at HIGH copies the stack; at LOW, when another
+  listener set `canPickup`, it sends the taken amount as a stack message; otherwise it predicts a
+  partial pick-up from free slots and sends an entity message; `Post` reports when partial pick-ups are
+  off. Server config: partial pick-ups on, backpack integration on.
+- AppleSkin: `LivingTickEvent.Pre` for server players; sends saturation on any change and exhaustion
+  on a change of 0.01 or more, as two payloads, to players with the channel; per-UUID maps cleared only
+  on login.
+
+Ours: only the absorbed-amount receipt (the take packet covers the rest, see DECISIONS), regardless of
+the `canPickup` result; one food payload with both values, on player tick, per player object, removed
+on logout. Optional payloads, own namespace.
