@@ -1,5 +1,6 @@
 package io.github.dirtyredz.evileyetweaks.doors;
 
+import io.github.dirtyredz.evileyetweaks.GameTestFixtures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -24,11 +25,7 @@ final class DoorFixtures {
     }
 
     static void floor(GameTestHelper helper) {
-        for (int x = 0; x < 9; x++) {
-            for (int z = 0; z < 9; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-            }
-        }
+        GameTestFixtures.plotFloor(helper);
     }
 
     static void door(GameTestHelper helper, BlockPos lower, Block block, Direction facing, DoorHingeSide hinge, boolean open) {

@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 import java.nio.charset.StandardCharsets;
@@ -23,6 +24,15 @@ public final class GameTestFixtures {
     public static final String PLOT = "plot";
 
     private GameTestFixtures() {
+    }
+
+    /** Stone floor at y = 0 across the whole 9x9 plot. */
+    public static void plotFloor(GameTestHelper helper) {
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
+        }
     }
 
     public static void check(boolean condition, String message) {

@@ -29,6 +29,22 @@ public final class TweaksConfig {
     private static volatile PickupSettings pickup = PickupSettings.DEFAULT;
     private static volatile FoodSettings food = FoodSettings.DEFAULT;
 
+    private static final AttributeSettings.Spec ATTRIBUTES;
+    private static final BedrockSettings.Spec BEDROCK;
+    private static final TimeSettings.Spec TIME;
+    private static final ExperienceSettings.Spec EXPERIENCE;
+    private static final DespawnSettings.Spec DESPAWN;
+    private static final PetSettings.Spec PETS;
+    private static final TreeSettings.Spec TREES;
+
+    private static volatile AttributeSettings attributes = AttributeSettings.DEFAULT;
+    private static volatile BedrockSettings bedrock = BedrockSettings.DEFAULT;
+    private static volatile TimeSettings time = TimeSettings.DEFAULT;
+    private static volatile ExperienceSettings experience = ExperienceSettings.DEFAULT;
+    private static volatile DespawnSettings despawn = DespawnSettings.DEFAULT;
+    private static volatile PetSettings pets = PetSettings.DEFAULT;
+    private static volatile TreeSettings trees = TreeSettings.DEFAULT;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("furnace");
@@ -84,6 +100,15 @@ public final class TweaksConfig {
                 .translation("evileye_tweaks.configuration.syncFoodSnapshots")
                 .define("syncFoodSnapshots", FoodSettings.DEFAULT.syncFoodSnapshots());
         builder.pop();
+
+        // Wave 4 sections: each settings record defines and reads its own section.
+        ATTRIBUTES = new AttributeSettings.Spec(builder);
+        BEDROCK = new BedrockSettings.Spec(builder);
+        TIME = new TimeSettings.Spec(builder);
+        EXPERIENCE = new ExperienceSettings.Spec(builder);
+        DESPAWN = new DespawnSettings.Spec(builder);
+        PETS = new PetSettings.Spec(builder);
+        TREES = new TreeSettings.Spec(builder);
         SPEC = builder.build();
     }
 
@@ -106,6 +131,34 @@ public final class TweaksConfig {
         return food;
     }
 
+    public static AttributeSettings attributes() {
+        return attributes;
+    }
+
+    public static BedrockSettings bedrock() {
+        return bedrock;
+    }
+
+    public static TimeSettings time() {
+        return time;
+    }
+
+    public static ExperienceSettings experience() {
+        return experience;
+    }
+
+    public static DespawnSettings despawn() {
+        return despawn;
+    }
+
+    public static PetSettings pets() {
+        return pets;
+    }
+
+    public static TreeSettings trees() {
+        return trees;
+    }
+
     /** Replaces the furnace snapshot; GameTests use this around a batch, then {@link #reload()}. */
     public static void applyFurnace(FurnaceSettings settings) {
         furnace = settings;
@@ -126,6 +179,36 @@ public final class TweaksConfig {
         food = settings;
     }
 
+    /** Replaces the bedrock snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyBedrock(BedrockSettings settings) {
+        bedrock = settings;
+    }
+
+    /** Replaces the time snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyTime(TimeSettings settings) {
+        time = settings;
+    }
+
+    /** Replaces the experience snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyExperience(ExperienceSettings settings) {
+        experience = settings;
+    }
+
+    /** Replaces the despawn snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyDespawn(DespawnSettings settings) {
+        despawn = settings;
+    }
+
+    /** Replaces the pets snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyPet(PetSettings settings) {
+        pets = settings;
+    }
+
+    /** Replaces the trees snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyTree(TreeSettings settings) {
+        trees = settings;
+    }
+
     /** Rebuilds every snapshot from the loaded spec (defaults until the file has loaded). */
     public static void reload() {
         if (!SPEC.isLoaded()) {
@@ -133,6 +216,13 @@ public final class TweaksConfig {
             doors = DoorSettings.DEFAULT;
             pickup = PickupSettings.DEFAULT;
             food = FoodSettings.DEFAULT;
+            attributes = AttributeSettings.DEFAULT;
+            bedrock = BedrockSettings.DEFAULT;
+            time = TimeSettings.DEFAULT;
+            experience = ExperienceSettings.DEFAULT;
+            despawn = DespawnSettings.DEFAULT;
+            pets = PetSettings.DEFAULT;
+            trees = TreeSettings.DEFAULT;
             return;
         }
         furnace = new FurnaceSettings(FORCE_FUEL_ROUTING.get());
@@ -144,6 +234,13 @@ public final class TweaksConfig {
                 ENABLE_RECURSIVE.get(), RADIUS.get(), blacklist);
         pickup = new PickupSettings(BACKPACK_RECEIPTS.get());
         food = new FoodSettings(SYNC_FOOD_SNAPSHOTS.get());
+        attributes = ATTRIBUTES.read();
+        bedrock = BEDROCK.read();
+        time = TIME.read();
+        experience = EXPERIENCE.read();
+        despawn = DESPAWN.read();
+        pets = PETS.read();
+        trees = TREES.read();
     }
 
     public static void onConfigEvent(ModConfigEvent event) {

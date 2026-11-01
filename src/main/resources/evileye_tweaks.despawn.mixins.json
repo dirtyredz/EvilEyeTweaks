@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.dirtyredz.evileyetweaks.entity.despawn.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ArmorDispenseMixin",
+    "EnderManPersistenceMixin",
+    "MobDespawnMixin",
+    "TrialSpawnerDataAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

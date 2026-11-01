@@ -2,10 +2,17 @@ package io.github.dirtyredz.evileyetweaks;
 
 import io.github.dirtyredz.evileyetweaks.config.TweaksConfig;
 import io.github.dirtyredz.evileyetweaks.doors.RedstoneDoorHandler;
+import io.github.dirtyredz.evileyetweaks.entity.attributes.AttributeLimits;
+import io.github.dirtyredz.evileyetweaks.entity.despawn.MobDespawnHooks;
+import io.github.dirtyredz.evileyetweaks.entity.pets.Pets;
 import io.github.dirtyredz.evileyetweaks.food.FoodSnapshotProducer;
 import io.github.dirtyredz.evileyetweaks.integration.ClientSinks;
 import io.github.dirtyredz.evileyetweaks.network.TweaksNetwork;
 import io.github.dirtyredz.evileyetweaks.pickup.PickupReceiptProducer;
+import io.github.dirtyredz.evileyetweaks.world.time.DayClock;
+import io.github.dirtyredz.evileyetweaks.world.trees.LeafDecayScheduler;
+import io.github.dirtyredz.evileyetweaks.world.trees.TreeFeller;
+import io.github.dirtyredz.evileyetweaks.world.trees.TreeFellingCommand;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -39,5 +46,14 @@ public final class EvilEyeTweaks {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ItemEntityPickupEvent.Pre.class, PickupReceiptProducer::onPickupEnd);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, FoodSnapshotProducer::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, FoodSnapshotProducer::onLoggedOut);
+
+        // Wave 4: each feature registers its own listeners (flat bedrock and orb clumping are mixin-only).
+        AttributeLimits.register(modBus);
+        DayClock.register();
+        MobDespawnHooks.register();
+        Pets.register();
+        TreeFeller.register();
+        LeafDecayScheduler.register();
+        TreeFellingCommand.register();
     }
 }

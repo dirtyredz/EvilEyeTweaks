@@ -12,6 +12,11 @@
       "META-INF/neoforge.mods.toml",
       "evileye_tweaks.furnace.mixins.json",
       "evileye_tweaks.doors.mixins.json",
+      "evileye_tweaks.attributes.mixins.json",
+      "evileye_tweaks.bedrock.mixins.json",
+      "evileye_tweaks.experience.mixins.json",
+      "evileye_tweaks.despawn.mixins.json",
+      "evileye_tweaks.pets.mixins.json",
       "data/fuelgoeshere/tags/item/forced_fuels.json",
       "assets/evileye_tweaks/lang/en_us.json"
     ],
@@ -39,11 +44,51 @@
         "contains": "config=\"evileye_tweaks.doors.mixins.json\""
       },
       {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "config=\"evileye_tweaks.attributes.mixins.json\""
+      },
+      {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "config=\"evileye_tweaks.bedrock.mixins.json\""
+      },
+      {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "config=\"evileye_tweaks.experience.mixins.json\""
+      },
+      {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "config=\"evileye_tweaks.despawn.mixins.json\""
+      },
+      {
+        "entry": "META-INF/neoforge.mods.toml",
+        "contains": "config=\"evileye_tweaks.pets.mixins.json\""
+      },
+      {
         "entry": "evileye_tweaks.furnace.mixins.json",
         "contains": "\"compatibilityLevel\": \"JAVA_21\""
       },
       {
         "entry": "evileye_tweaks.doors.mixins.json",
+        "contains": "\"compatibilityLevel\": \"JAVA_21\""
+      },
+      {
+        "entry": "evileye_tweaks.attributes.mixins.json",
+        "contains": "\"compatibilityLevel\": \"JAVA_21\""
+      },
+      {
+        "entry": "evileye_tweaks.bedrock.mixins.json",
+        "contains": "\"compatibilityLevel\": \"JAVA_21\""
+      },
+      {
+        "entry": "evileye_tweaks.experience.mixins.json",
+        "contains": "\"compatibilityLevel\": \"JAVA_21\""
+      },
+      {
+        "entry": "evileye_tweaks.despawn.mixins.json",
+        "contains": "\"compatibilityLevel\": \"JAVA_21\""
+      },
+      {
+        "entry": "evileye_tweaks.pets.mixins.json",
         "contains": "\"compatibilityLevel\": \"JAVA_21\""
       },
       {

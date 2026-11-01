@@ -16,6 +16,21 @@ config="${mod_id}.furnace.mixins.json"
 [[mixins]]
 config="${mod_id}.doors.mixins.json"
 
+[[mixins]]
+config="${mod_id}.attributes.mixins.json"
+
+[[mixins]]
+config="${mod_id}.bedrock.mixins.json"
+
+[[mixins]]
+config="${mod_id}.experience.mixins.json"
+
+[[mixins]]
+config="${mod_id}.despawn.mixins.json"
+
+[[mixins]]
+config="${mod_id}.pets.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
