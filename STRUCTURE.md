@@ -17,6 +17,7 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/food/` — food snapshot value, producer and payload
 - `src/main/java/io/github/dirtyredz/evileyetweaks/entity/` — entity rules (0.4.0), one package each: `attributes/` (startup limits), `pets/` (ownership, teleport search, travel, injured, shoulder), `experience/` (orb clumps, Clumps conversion), `despawn/` (rules, per-mob record, Let Me Despawn conversion)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/entity/*/mixin/` — each entity feature's mixin package; nothing else may live there
+- `src/main/java/io/github/dirtyredz/evileyetweaks/entity/slowfall/` — Slow Falling threshold (policy, fall-damage listener); its `mixin/` subpackage holds the LivingEntity wraps only
 - `src/main/java/io/github/dirtyredz/evileyetweaks/world/` — world rules (0.4.0): `trees/` (scan, felling, leaf decay, toggle command), `time/` (day speed), `bedrock/` (flat bedrock policy)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/world/bedrock/mixin/` — the surface-rule mixin; nothing else may live here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/network/` — payload protocol registration
@@ -46,6 +47,7 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 | Pets | `entity/pets/PetRules` (pure), `PetOwnership`, `PetTeleportSearch`, `PetIndex`, `PetTravel`, `ChunkUnloadRescue`, `InjuredPets`, `ShoulderPets`, `Pets`; duck interfaces `TamablePet`, `PetTargetGoal`; `mixin/*` | Companion rules: follow eligibility, bounded landing search, per-level owned-mob index, portal/respawn travel, injured and shoulder rules |
 | Orb clumps | `entity/experience/OrbValues` (pure), `OrbPickup`, `LegacyClumpsOrbData`, `ClumpedOrb`, `mixin/ExperienceOrbMixin` | Value-to-count clumps, one-touch payout with Mending, Clumps save conversion |
 | Despawn | `entity/despawn/DespawnRules` (pure), `DespawnRecord`, `LegacyDespawnData`, `MobDespawnHooks`, `DespawnState`; `mixin/*` | Pick-up persistence, despawn drops, spawner/trial-spawner rules, endermen, Let Me Despawn conversion |
+| Slow Falling | `entity/slowfall/SlowFallPolicy` (pure), `SlowFalling`, `mixin/LivingEntityMixin`; `config/MovementSettings` | Float only past the configured drop; keep fall damage cancelled |
 | Tree felling | `world/trees/TreeScan` (pure), `TreePart`, `TreeBlocks`, `TreeFeller`, `LeafDecayScheduler`, `TreeFellingCommand` | One BFS scan per break, felling through break events, scheduled leaf checks, per-player toggle |
 | Day length | `world/time/DaySpeedPolicy` (pure), `DayClock` | Boundary-split step; NeoForge day-time rate; weather pacing |
 | Flat bedrock | `world/bedrock/FlatBedrockPolicy`, `mixin/VerticalGradientConditionMixin` | Anchor replacement where the surface condition is built |
@@ -56,6 +58,6 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 `mixin` -> trigger handlers -> `DoorPropagationService` -> classifier / graph / mutation -> `config`.
 `DoorGraphPolicy`, `DoorOperationGuard`, `RedstoneTransitionTracker`, `ForcedFuelPolicy`,
 `PickupReceiptPolicy`, `FoodSnapshot`, `AttributeLimit`, `PetRules`, `OrbValues`, `DespawnRules`, `TreeScan` and
-`DaySpeedPolicy` import no world state and are unit-tested directly. Entity and world features depend on
+`DaySpeedPolicy` and `SlowFallPolicy` import no world state and are unit-tested directly. Entity and world features depend on
 `config` only; none depends on another feature. Payload
 handlers -> `integration/ClientSinks` -> sinks registered by client mods (no compile dependency).

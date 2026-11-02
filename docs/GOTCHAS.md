@@ -34,6 +34,11 @@
   `ContainerLevelAccess.NULL`.
 - **`ItemCraftedEvent` fires before the grid is consumed.** `LastCraft` records the pattern there; anything
   that needs the post-craft grid must not use that event.
+- **Slow Falling now needs the real fall distance.** The `aiStep` wrap stops vanilla's per-tick reset for players, so
+  `LivingFallEvent` cancellation (`SlowFalling.onFall`) is what prevents damage; removing it makes long drops hurt.
+- **A server fake player is never simulated server-side** (`isControlledByLocalInstance` is false), so Slow Falling
+  GameTests use a `Player` subclass that returns true and tick it themselves. GameTest also closes the template
+  with a barrier ceiling one block above its height: open a shaft before dropping from above it.
 - **Protocol version 2.** 0.5.0 bumped `TweaksNetwork.PROTOCOL_VERSION` for `crafting_action`; 0.6.0 removed
   that payload but kept "2" so 0.5/0.6 still negotiate. Mixed 0.4 and later simply negotiate no Tweaks payloads
   (all are optional).

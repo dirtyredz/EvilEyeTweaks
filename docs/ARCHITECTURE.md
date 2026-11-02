@@ -79,6 +79,7 @@ Every rule runs at the decision it changes; none adds a tick loop over entities 
 | Flat bedrock | `VerticalGradientConditionSource.apply` | once per surface-rule build (per chunk) |
 | Orb clumps | `ExperienceOrb` merge, award, touch, save, load | vanilla's once-a-second merge scan; payout O(distinct values) once nothing is left to mend |
 | Despawn | `Mob.setItemSlotAndDropWhenKilled`, `setPersistenceRequired`, the far/idle `checkDespawn` discards, `FinalizeSpawnEvent`, `EnderMan.requiresCustomPersistence`, `ArmorItem.dispenseArmor` | per mob decision; a trial spawner is looked up at its remembered position |
+| Slow Falling threshold | `LivingEntity.aiStep` and `travel` (`hasEffect(SLOW_FALLING)` wrapped), `LivingFallEvent` | two comparisons per call for players only; no tick handler |
 | Tree felling | `BlockEvent.BreakEvent` | one BFS scan (at most 500 blocks, each position classified once), then the felling |
 | Leaf decay | `NeighborNotifyEvent` (a block became air) -> per-level schedule -> `LevelTickEvent.Post` | six neighbour reads per air change; one check per scheduled leaf |
 | Pets | `PetIndex` (join/leave) feeds `PetTravel` (travel, changed-dimension, clone, respawn events); `PersistentEntitySectionManager.tick` before `processUnloads`; `TamableAnimal.teleportToAroundBlockPos`; `LivingDamageEvent.Post`; `GoalSelector.tick` and `TargetGoal.canContinueToUse`; `PlayerTickEvent.Post` for players carrying a shoulder pet | per event; a player's pets come from the per-level owned-mob index, never from every entity |

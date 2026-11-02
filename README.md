@@ -17,6 +17,7 @@ no code or assets were copied from any of them):
 | Whole-tree felling and fast leaf decay | FallingTree 1.21.1.11 | 0.4.0 |
 | Flat bedrock in new chunks | Flat Bedrock 87.0.0 | 0.4.0 |
 | Half-speed days | Hourglass 1.3.0.0 | 0.4.0 |
+| Slow Falling floats only after a real drop (stairs behave normally) | Evil Eye request (Everlasting Abilities slow falling) | 0.6.1 |
 | Experience orb clumping | Clumps 19.0.0.1 | 0.4.0 |
 | Despawn rules for mobs that picked things up, spawner mobs and endermen | Let Me Despawn 1.26.10.2 (and Almanac) | 0.4.0 |
 

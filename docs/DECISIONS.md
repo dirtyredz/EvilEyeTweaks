@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-11-02 - Slow Falling threshold by wrapping vanilla's own checks (0.6.1)
+
+**Decision.** A mixin on `LivingEntity` wraps the two `hasEffect(SLOW_FALLING)` calls: in `aiStep` (vanilla resets
+`fallDistance` every tick while the effect lasts) it reports "no effect" for players, so the real fall distance
+accumulates; in `travel` (the 0.01 gravity clamp) it reports the effect only when `fallDistance` exceeds
+`slowFallingMinDrop`. A `LivingFallEvent` listener cancels fall damage for players with the effect, because the
+distance is no longer reset. **Why:** it uses vanilla's own fall tracking (client and server both compute it, so
+prediction matches with no packets, no per-player state and no per-tick handler), and it is any-source because the
+check is on the effect, not on Everlasting Abilities. Cost: two extra comparisons on calls vanilla already makes.
+**Scope:** players only (the complaint is walking; mobs keep vanilla). **Tradeoffs:** farmland trampling and other
+`fallOn` effects now see the real distance of the last fall (previously always 0 under Slow Falling); the threshold
+is read from each side's own config. **Rejected:** a per-tick player handler that tracks a drop counter (extra state
+and work); overriding gravity through the GRAVITY attribute (would also change normal gravity and need modifier sync);
+a server-only change (the local player simulates its own gravity, the server never would).
+
 ## 2026-11-01 - Crafting-grid actions removed (0.6.0)
 
 **Decision.** `inventory/crafting/` (rotate, balance, spread, clear, refill last, compress/decompress, stack

@@ -152,6 +152,14 @@ New chunks get one flat bedrock floor (and one flat Nether roof), as Flat Bedroc
 `minecraft:bedrock_floor` and `minecraft:bedrock_roof` surface gradients collapse to their outer layer in
 every dimension whose noise settings use them. Existing terrain is unchanged. `[bedrock] flatBedrock`.
 
+## Slow Falling threshold (`entity/slowfall/`, since 0.6.1)
+
+Players with the vanilla Slow Falling effect (any source: Everlasting Abilities' ability, potions, Ars glyphs)
+float only after falling more than `[movement] slowFallingMinDrop` blocks (default 3.0, 0 = vanilla). Stairs,
+slabs and small step-downs use normal gravity. Fall damage stays prevented while the effect lasts, even for
+a drop that began before the float engaged. Mobs and mounts keep vanilla behaviour. The setting is read on
+both sides, so keep client and server config equal.
+
 ## Day length (`world/time/`, since 0.4.0)
 
 Hourglass 1.3.0.0 with the pack's settings (`[time]`): Overworld days (after 23500 or before 12500) run

@@ -5,6 +5,7 @@ import io.github.dirtyredz.evileyetweaks.doors.RedstoneDoorHandler;
 import io.github.dirtyredz.evileyetweaks.entity.attributes.AttributeLimits;
 import io.github.dirtyredz.evileyetweaks.entity.despawn.MobDespawnHooks;
 import io.github.dirtyredz.evileyetweaks.entity.pets.Pets;
+import io.github.dirtyredz.evileyetweaks.entity.slowfall.SlowFalling;
 import io.github.dirtyredz.evileyetweaks.food.FoodSnapshotProducer;
 import io.github.dirtyredz.evileyetweaks.integration.ClientSinks;
 import io.github.dirtyredz.evileyetweaks.network.TweaksNetwork;
@@ -52,6 +53,7 @@ public final class EvilEyeTweaks {
         DayClock.register();
         MobDespawnHooks.register();
         Pets.register();
+        SlowFalling.register();
         TreeFeller.register();
         LeafDecayScheduler.register();
         TreeFellingCommand.register();

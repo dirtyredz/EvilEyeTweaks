@@ -36,6 +36,7 @@ public final class TweaksConfig {
     private static final DespawnSettings.Spec DESPAWN;
     private static final PetSettings.Spec PETS;
     private static final TreeSettings.Spec TREES;
+    private static final MovementSettings.Spec MOVEMENT;
 
     private static volatile AttributeSettings attributes = AttributeSettings.DEFAULT;
     private static volatile BedrockSettings bedrock = BedrockSettings.DEFAULT;
@@ -44,6 +45,7 @@ public final class TweaksConfig {
     private static volatile DespawnSettings despawn = DespawnSettings.DEFAULT;
     private static volatile PetSettings pets = PetSettings.DEFAULT;
     private static volatile TreeSettings trees = TreeSettings.DEFAULT;
+    private static volatile MovementSettings movement = MovementSettings.DEFAULT;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -109,6 +111,7 @@ public final class TweaksConfig {
         DESPAWN = new DespawnSettings.Spec(builder);
         PETS = new PetSettings.Spec(builder);
         TREES = new TreeSettings.Spec(builder);
+        MOVEMENT = new MovementSettings.Spec(builder);
         SPEC = builder.build();
     }
 
@@ -157,6 +160,10 @@ public final class TweaksConfig {
 
     public static TreeSettings trees() {
         return trees;
+    }
+
+    public static MovementSettings movement() {
+        return movement;
     }
 
 
@@ -211,6 +218,11 @@ public final class TweaksConfig {
     }
 
 
+    /** Replaces the movement snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyMovement(MovementSettings settings) {
+        movement = settings;
+    }
+
     /** Rebuilds every snapshot from the loaded spec (defaults until the file has loaded). */
     public static void reload() {
         if (!SPEC.isLoaded()) {
@@ -225,6 +237,7 @@ public final class TweaksConfig {
             despawn = DespawnSettings.DEFAULT;
             pets = PetSettings.DEFAULT;
             trees = TreeSettings.DEFAULT;
+            movement = MovementSettings.DEFAULT;
             return;
         }
         furnace = new FurnaceSettings(FORCE_FUEL_ROUTING.get());
@@ -243,6 +256,7 @@ public final class TweaksConfig {
         despawn = DESPAWN.read();
         pets = PETS.read();
         trees = TREES.read();
+        movement = MOVEMENT.read();
     }
 
     public static void onConfigEvent(ModConfigEvent event) {
