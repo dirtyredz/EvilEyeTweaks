@@ -74,3 +74,12 @@
 ## Inventory actions (0.8.1)
 
 Dank slots share a dummy container. Never group by that container or apply repeated setItemDank writes: auto-sort can rearrange later sources. Preserve ghosts, enforce getMaxStackSizeSensitive and LockedSlot restrictions, and retain native extended-count sync. Creative inventory wrappers use inventory-menu indices, not inventory backing indices.
+
+
+## Settings transport
+
+COMMON configs are not synchronized by NeoForge. Never use a joining client's local TOML as the server catalog or overwrite it with remote values. getRaw() is for stored editor values; get() is effective runtime state. Explicitly enforce ListValueSpec size ranges as well as validators. Prediction mirrors must select by logical side even in an integrated server. Attribute caps are never reapplied from the runtime mirror. Dedicated GameTests do not establish rendered controls or real client/server packet exchange.
+
+If both a settings save and its rollback fail, the editor rereads and validates the owned config file before publishing reconciled snapshots. If disk state cannot be established, editing becomes read-only and the failure is explicit; it never reports a successful commit.
+
+GameTestServer grants operator level 0 through its ordinary op helper. Permission-level tests must add an explicit level-2 ServerOpListEntry and remove it in teardown; otherwise an apparent successful op still cannot edit settings.

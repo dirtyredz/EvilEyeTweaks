@@ -19,11 +19,14 @@ abstract class AbstractFurnaceMenuMixin {
     @Shadow
     protected abstract boolean isFuel(ItemStack stack);
 
+    @Shadow @org.spongepowered.asm.mixin.Final
+    protected net.minecraft.world.level.Level level;
+
     @WrapOperation(method = "quickMoveStack",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/inventory/AbstractFurnaceMenu;canSmelt(Lnet/minecraft/world/item/ItemStack;)Z"))
     private boolean evileye_tweaks$preferForcedFuel(AbstractFurnaceMenu menu, ItemStack stack, Operation<Boolean> original) {
         ItemStack fuelSlot = menu.getSlot(AbstractFurnaceMenu.FUEL_SLOT).getItem();
-        return FurnaceRoutingHooks.canSmelt(stack, this.isFuel(stack), fuelSlot, () -> original.call(menu, stack));
+        return FurnaceRoutingHooks.canSmelt(level, stack, this.isFuel(stack), fuelSlot, () -> original.call(menu, stack));
     }
 }

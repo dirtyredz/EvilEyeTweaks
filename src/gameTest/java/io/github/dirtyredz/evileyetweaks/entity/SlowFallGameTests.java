@@ -40,6 +40,26 @@ public final class SlowFallGameTests {
     private static final String SHIPPED = "evileye_tweaks_slowfall_shipped";
     private static final String VANILLA = "evileye_tweaks_slowfall_vanilla";
 
+    private static double storedThreshold;
+    private static io.github.dirtyredz.evileyetweaks.settings.catalog.SpecSettingsAdapter settingsAdapter() {
+        return new io.github.dirtyredz.evileyetweaks.settings.catalog.SpecSettingsAdapter("evileye_tweaks", TweaksConfig.SPEC,
+                values -> "", path -> "Live", java.util.Map::of);
+    }
+    @BeforeBatch(batch = "slowfall_settings_applied")
+    public static void applyThroughSettings(ServerLevel level) {
+        var adapter = settingsAdapter();
+        storedThreshold = (Double) adapter.values().get("movement.slowFallingMinDrop");
+        check(adapter.commit(java.util.Map.of("movement.slowFallingMinDrop", 0d)).isEmpty(), "settings save failed");
+    }
+    @AfterBatch(batch = "slowfall_settings_applied")
+    public static void restoreApplied(ServerLevel level) {
+        check(settingsAdapter().commit(java.util.Map.of("movement.slowFallingMinDrop", storedThreshold)).isEmpty(), "restore failed");
+    }
+    @GameTest(template = PLOT, batch = "slowfall_settings_applied", timeoutTicks = 200)
+    public static void appliedThresholdChangesSimulatedMovement(GameTestHelper helper) {
+        walkRamp(helper, longest -> check(longest >= 11, "applied zero threshold must float down stairs: " + longest));
+    }
+
     private SlowFallGameTests() {
     }
 

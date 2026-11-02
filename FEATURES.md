@@ -159,8 +159,7 @@ every dimension whose noise settings use them. Existing terrain is unchanged. `[
 Players with the vanilla Slow Falling effect (any source: Everlasting Abilities' ability, potions, Ars glyphs)
 float only after falling more than `[movement] slowFallingMinDrop` blocks (default 3.0, 0 = vanilla). Stairs,
 slabs and small step-downs use normal gravity. Fall damage stays prevented while the effect lasts, even for
-a drop that began before the float engaged. Mobs and mounts keep vanilla behaviour. The setting is read on
-both sides, so keep client and server config equal.
+a drop that began before the float engaged. Mobs and mounts keep vanilla behaviour. The server projects this setting to compatible clients for prediction.
 
 ## Day length (`world/time/`, since 0.4.0)
 
@@ -232,3 +231,8 @@ Let Me Despawn 1.26.10.2 with the pack's settings (`[despawn]`):
 Server-authoritative sorting and move-all cover known vanilla storage, with sorting of the player main inventory only. Dank Storage 20 adds both directional transfers and sorting through its inspected bulk seam. All operations preflight the full menu snapshot, token, identity, liveness, cursor, topology, capacities and filters. The server never trusts client stack data. Independent [sorting] and [transfer] enabled switches and transfer.deniedMenus narrow support. Refill remains unchanged.
 
 Refill is negotiated and suspended while a GUI is open. Native consumption refills the selected hand or offhand from the main inventory, matching full components; nonempty remainders and manual drops do not trigger it. Near-break tools prefer identical matches, then the best tagged same-kind spare; the worn tool is retained.
+
+
+## Settings service (0.9.0)
+
+Evil Eye Client can inspect and edit this COMMON spec and an Essentials provider through the optional settings service. Hosts and level-2 operators may Apply validated changes; other users inspect read-only values. Each provider saves independently with revision conflicts and explicit failure responses. New settings appear automatically. Gameplay decisions generally change on the next event; flat bedrock affects new terrain, leaf scheduling affects new decisions, and attribute limits need coordinated process restarts. Slow-fall and three other client prediction decisions now receive authoritative server values without rewriting local TOML.

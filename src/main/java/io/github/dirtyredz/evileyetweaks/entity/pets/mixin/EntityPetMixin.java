@@ -23,7 +23,7 @@ import java.util.UUID;
 public abstract class EntityPetMixin {
     @Inject(method = "canChangeDimensions", at = @At("HEAD"), cancellable = true)
     private void evileye_tweaks$onlyWithOwnerNearby(Level from, Level to, CallbackInfoReturnable<Boolean> cir) {
-        double radius = TweaksConfig.pets().ownerNearbyRadius();
+        double radius = io.github.dirtyredz.evileyetweaks.config.EffectiveTweaksSettings.ownerRadius(from);
         if (radius < 0 || PetTravel.isTraveling() || !(this instanceof OwnableEntity ownable)) {
             return;
         }
@@ -41,7 +41,7 @@ public abstract class EntityPetMixin {
     @Inject(method = "isAlliedTo(Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
     private void evileye_tweaks$sparePets(Entity other, CallbackInfoReturnable<Boolean> cir) {
         PetSettings settings = TweaksConfig.pets();
-        if (settings.sweepSparesPets() && (Object) this instanceof Player player && other instanceof OwnableEntity ownable
+        if (io.github.dirtyredz.evileyetweaks.config.EffectiveTweaksSettings.sweep(((Entity)(Object)this).level()) && (Object) this instanceof Player player && other instanceof OwnableEntity ownable
                 && player.getUUID().equals(ownable.getOwnerUUID())) {
             cir.setReturnValue(true);
         }

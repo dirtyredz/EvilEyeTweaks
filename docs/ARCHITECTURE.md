@@ -157,3 +157,12 @@ between publisher ticks. Sorting shares these snapshot and lifecycle guards.
 ## Inventory actions (0.8.1)
 
 Sort-v1 sends only target group and a complete source-index permutation (at most 81 indices). MenuTransfers validates it with SortPlanner against server-owned stacks and commits only a complete preflighted result. Vanilla uses inspected Slot/backing classes. Dank uses setItemsDank once then setDirty(false), preserving ghost assignments and auto-sort preference; its existing broadcastChanges/CustomSync path synchronizes oversized counts. Dank snapshots also capture ghost assignments, capacity and auto-sort. Unknown subclasses fail closed.
+
+
+## Settings service and prediction
+
+The separate optional settings-1 protocol leaves pickup/food protocol "2" unchanged. The server owns catalog, schema fingerprint, session UUID, revisions, permission checks and whole-patch validation. Only Tweaks and sender-validated Essentials registered specs enter the registry. Requests cannot name a file. Reads and writes execute on the server thread. The integrated host is editable without cheats; remote/LAN guests need operator level 2.
+
+COMMON scope remains installation/server-instance-wide. Each config commits independently, saving once before acknowledging authoritative stored/effective values. Unsolicited catalog changes reach subscribed screens. The wire bounds chunks at 24 KiB, messages at 1 MiB, maps/settings at 4096 entries, lists at 1024 elements and strings at 4096 UTF-8 bytes. Duplicate paths, invalid types, stale sessions and replayed requests fail closed.
+
+Slow-fall threshold, forced-fuel routing, pet owner radius and sweep protection are projected to every compatible client independently of Evil Eye Client. Disconnect clears this state. All four callers select by logical Level side; integrated server code always keeps its own snapshot. Startup attribute mutation remains outside the mirror.

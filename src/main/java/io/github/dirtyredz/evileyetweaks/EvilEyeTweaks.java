@@ -42,6 +42,7 @@ public final class EvilEyeTweaks {
 
     public EvilEyeTweaks(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, TweaksConfig.SPEC);
+        io.github.dirtyredz.evileyetweaks.settings.SettingsRegistration.register(modBus);
         modBus.addListener(ModConfigEvent.Loading.class, TweaksConfig::onConfigEvent);
         modBus.addListener(ModConfigEvent.Reloading.class, TweaksConfig::onConfigEvent);
         NeoForge.EVENT_BUS.addListener(BlockEvent.NeighborNotifyEvent.class, RedstoneDoorHandler::onNeighborNotify);
@@ -72,6 +73,7 @@ public final class EvilEyeTweaks {
         modBus.addListener(InterModEnqueueEvent.class, CosmeticArmorImportBridge::enqueue);
         if (FMLEnvironment.dist.isClient()) {
             EquipmentClientBridge.register(modBus);
+            io.github.dirtyredz.evileyetweaks.integration.settings.SettingsClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.client.TransferClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.client.SortClientBridge.register(modBus);
             modBus.addListener(InterModEnqueueEvent.class, io.github.dirtyredz.evileyetweaks.integration.client.RefillClientBridge::enqueue);

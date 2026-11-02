@@ -156,3 +156,8 @@ Tool-kind matching uses vanilla tool item tags. The Tier API's attack bonus prov
 ## Inventory actions (0.8.1)
 
 The IPN cutover uses client-local ordering and authoritative physical-store commits. Keep complex/virtual storage excluded under the round-2 rescope. Dank is the sole optional storage compile dependency, loader-gated and resolved from CurseMaven; no local jar dependency. Kotlin remains a pack dependency for other consumers.
+
+
+## 2026-11-02 - One settings service, separate protocol
+
+Tweaks owns server editing for both owned COMMON specs; Essentials contributes via JDK/NeoForge IMC. No sibling compile dependency or arbitrary file editing. Keep pickup/food protocol "2" and add optional settings-1. Revisions and whole-patch validation are per config; partial provider outcomes are explicit. COMMON scope remains instance-wide. Prediction uses a small connection projection selected by logical side, never the physical distribution; attributes remain startup-only.

@@ -91,3 +91,8 @@ handlers -> `integration/ClientSinks` -> sinks registered by client mods (no com
 ## Inventory actions (0.8.1)
 
 inventory/actions/StorageAccess owns inspected storage capacities and commit semantics; PlainStorageMenu classifies vanilla storage and the 27-slot player region. inventory/sorting/ supplies SortPlanner and bounded sort-v1 request/state codecs; inventory/transfer/MenuTransfers owns the shared single-use snapshots and atomic commit. integration/dank/DankInventoryAccess owns Dank bulk storage. src/inventoryGameTest/ adds opt-in live Dank tests via -PinventoryContractTests, using the cached hosted CurseMaven dependency.
+
+
+## Settings service (0.9.0)
+
+`settings/catalog/` owns allowlisted registered specs and schema/value projection; `settings/server/` owns host/op policy, per-config revisions and validated commits; `settings/network/` owns bounded typed chunks on optional settings-1; `settings/SettingsRegistration` owns lifecycle/thread dispatch. `integration/essentials/` accepts the provider; `integration/settings/` owns physical-client IMC and response delivery. `config/RemoteGameplaySettings` holds the connection projection; `EffectiveTweaksSettings` selects it only on the logical client.

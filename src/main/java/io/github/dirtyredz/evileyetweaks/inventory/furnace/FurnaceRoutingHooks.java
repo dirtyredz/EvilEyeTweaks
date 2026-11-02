@@ -28,9 +28,9 @@ public final class FurnaceRoutingHooks {
      * @param originalSmelt the menu's own {@code canSmelt} answer, evaluated only when needed
      * @return the smelting preference the menu should use
      */
-    public static boolean canSmelt(ItemStack incoming, boolean fuel, ItemStack fuelSlot, BooleanSupplier originalSmelt) {
+    public static boolean canSmelt(net.minecraft.world.level.Level level, ItemStack incoming, boolean fuel, ItemStack fuelSlot, BooleanSupplier originalSmelt) {
         boolean suppress = ForcedFuelPolicy.suppressSmelting(
-                TweaksConfig.furnace().forceFuelRouting(),
+                io.github.dirtyredz.evileyetweaks.config.EffectiveTweaksSettings.forceFuel(level),
                 fuel,
                 fuel && incoming.is(FORCED_FUELS),
                 fuelSlot.isEmpty(),

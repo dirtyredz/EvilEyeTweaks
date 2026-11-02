@@ -29,7 +29,7 @@ public final class SlowFalling {
 
     /** True when the reduced gravity should apply to this player now (the effect itself is checked by vanilla). */
     public static boolean floating(LivingEntity entity) {
-        return SlowFallPolicy.engaged(entity.fallDistance, TweaksConfig.movement().slowFallingMinDrop());
+        return SlowFallPolicy.engaged(entity.fallDistance, io.github.dirtyredz.evileyetweaks.config.EffectiveTweaksSettings.slowFall(entity.level()));
     }
 
     private static void onFall(LivingFallEvent event) {
