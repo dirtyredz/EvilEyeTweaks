@@ -11,8 +11,6 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/` — grouping parent for menu and inventory features; no code of its own
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/furnace/` — forced-fuel policy and its menu adapter
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/furnace/mixin/` — furnace mixin package; nothing else may live here
-- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/crafting/` — crafting-grid actions (0.5.0): grid detection, pure arrangement, operations, compression, last-craft refill, stack crafting, payload and dispatcher
-- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/crafting/client/` — the client-side sender handed to Evil Eye Client; loaded only on a physical client
 - `src/main/java/io/github/dirtyredz/evileyetweaks/doors/` — door classification, graph policy, propagation, mutation, guards and trigger handlers
 - `src/main/java/io/github/dirtyredz/evileyetweaks/doors/mixin/` — door mixin package (hand, villager seams, trapdoor accessor); nothing else may live here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/pickup/` — pick-up receipt policy, producer and payload
@@ -31,7 +29,6 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `.github/`, `.ci/`, `gradle/`, `gradlew*`, `.gitattributes`, `.gitignore`, `tools/test-world/datapack/` — synced workspace tooling; edit `tools/mod-template/` in the workspace and sync
 
 ## Components
-
 | Component | Files | Responsibility |
 |---|---|---|
 | Bootstrap | `EvilEyeTweaks` | Register config and event listeners; no feature logic |
@@ -43,8 +40,8 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 | Propagation | `doors/DoorPropagationService`, `DoorMutationAdapter`, `DoorOperationGuard` | Loaded-world reads, per-family mutation, per-level re-entry guard |
 | Pick-up receipts | `pickup/PickupReceiptPolicy`, `PickupReceiptProducer`, `PickupReceiptPayload` | Pure absorbed-amount rule; Pre-event bracket; optional payload |
 | Food snapshots | `food/FoodSnapshot`, `FoodSnapshotProducer`, `FoodSnapshotPayload` | Change test; per-player last-sent; optional payload |
-| Protocol and hand-off | `network/TweaksNetwork`, `integration/ClientSinks` | Optional payload registration; inter-mod sinks for client mods and the crafting sender handed back |
-| Crafting actions | `inventory/crafting/CraftingActions` (dispatcher), `CraftingGrid`, `GridArrangement` (pure), `GridOperations`, `Compression`, `LastCraft`, `ResultCrafting`, `CraftingActionPayload`, `client/CraftingSender` | Validate a client request against the open menu, then move items on the server |
+| Protocol and hand-off | `network/TweaksNetwork`, `integration/ClientSinks` | Optional payload registration; inter-mod sinks for client mods |
+
 | Attribute limits | `entity/attributes/AttributeLimit`, `AttributeLimits`, `mixin/RangedAttributeAccessor` | Pure entry parser; one-shot application at common setup |
 | Pets | `entity/pets/PetRules` (pure), `PetOwnership`, `PetTeleportSearch`, `PetIndex`, `PetTravel`, `ChunkUnloadRescue`, `InjuredPets`, `ShoulderPets`, `Pets`; duck interfaces `TamablePet`, `PetTargetGoal`; `mixin/*` | Companion rules: follow eligibility, bounded landing search, per-level owned-mob index, portal/respawn travel, injured and shoulder rules |
 | Orb clumps | `entity/experience/OrbValues` (pure), `OrbPickup`, `LegacyClumpsOrbData`, `ClumpedOrb`, `mixin/ExperienceOrbMixin` | Value-to-count clumps, one-touch payout with Mending, Clumps save conversion |

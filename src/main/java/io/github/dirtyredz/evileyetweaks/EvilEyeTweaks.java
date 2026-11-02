@@ -7,7 +7,6 @@ import io.github.dirtyredz.evileyetweaks.entity.despawn.MobDespawnHooks;
 import io.github.dirtyredz.evileyetweaks.entity.pets.Pets;
 import io.github.dirtyredz.evileyetweaks.food.FoodSnapshotProducer;
 import io.github.dirtyredz.evileyetweaks.integration.ClientSinks;
-import io.github.dirtyredz.evileyetweaks.inventory.crafting.CraftingActions;
 import io.github.dirtyredz.evileyetweaks.network.TweaksNetwork;
 import io.github.dirtyredz.evileyetweaks.pickup.PickupReceiptProducer;
 import io.github.dirtyredz.evileyetweaks.world.time.DayClock;
@@ -56,8 +55,5 @@ public final class EvilEyeTweaks {
         TreeFeller.register();
         LeafDecayScheduler.register();
         TreeFellingCommand.register();
-
-        // Wave 3: crafting-grid actions requested by Evil Eye Client.
-        CraftingActions.register();
     }
 }

@@ -36,7 +36,6 @@ public final class TweaksConfig {
     private static final DespawnSettings.Spec DESPAWN;
     private static final PetSettings.Spec PETS;
     private static final TreeSettings.Spec TREES;
-    private static final CraftingSettings.Spec CRAFTING;
 
     private static volatile AttributeSettings attributes = AttributeSettings.DEFAULT;
     private static volatile BedrockSettings bedrock = BedrockSettings.DEFAULT;
@@ -45,7 +44,6 @@ public final class TweaksConfig {
     private static volatile DespawnSettings despawn = DespawnSettings.DEFAULT;
     private static volatile PetSettings pets = PetSettings.DEFAULT;
     private static volatile TreeSettings trees = TreeSettings.DEFAULT;
-    private static volatile CraftingSettings crafting = CraftingSettings.DEFAULT;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -111,7 +109,6 @@ public final class TweaksConfig {
         DESPAWN = new DespawnSettings.Spec(builder);
         PETS = new PetSettings.Spec(builder);
         TREES = new TreeSettings.Spec(builder);
-        CRAFTING = new CraftingSettings.Spec(builder);
         SPEC = builder.build();
     }
 
@@ -162,9 +159,6 @@ public final class TweaksConfig {
         return trees;
     }
 
-    public static CraftingSettings crafting() {
-        return crafting;
-    }
 
     /** Replaces the furnace snapshot; GameTests use this around a batch, then {@link #reload()}. */
     public static void applyFurnace(FurnaceSettings settings) {
@@ -216,10 +210,6 @@ public final class TweaksConfig {
         trees = settings;
     }
 
-    /** Replaces the crafting snapshot; GameTests use this around a batch, then {@link #reload()}. */
-    public static void applyCrafting(CraftingSettings settings) {
-        crafting = settings;
-    }
 
     /** Rebuilds every snapshot from the loaded spec (defaults until the file has loaded). */
     public static void reload() {
@@ -235,7 +225,6 @@ public final class TweaksConfig {
             despawn = DespawnSettings.DEFAULT;
             pets = PetSettings.DEFAULT;
             trees = TreeSettings.DEFAULT;
-            crafting = CraftingSettings.DEFAULT;
             return;
         }
         furnace = new FurnaceSettings(FORCE_FUEL_ROUTING.get());
@@ -254,7 +243,6 @@ public final class TweaksConfig {
         despawn = DESPAWN.read();
         pets = PETS.read();
         trees = TREES.read();
-        crafting = CRAFTING.read();
     }
 
     public static void onConfigEvent(ModConfigEvent event) {

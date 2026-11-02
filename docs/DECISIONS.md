@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-11-01 - Crafting-grid actions removed (0.6.0)
+
+**Decision.** `inventory/crafting/` (rotate, balance, spread, clear, refill last, compress/decompress, stack
+crafting), its payload, the `crafting_sender` hand-off to Evil Eye Client and the `[crafting]` config are removed.
+**Why:** owner ruling, the controls are unused; recipes are filled with EMI's "+" (and DankRecipeTransfer for
+Dank storage), which neither uses these actions nor shares code with them. **Tradeoff:** `PROTOCOL_VERSION`
+stays "2" so 0.5.x and 0.6.x keep negotiating the pick-up and food payloads; the version is not reused for a
+different payload set, because only a payload was removed. The 0.5.0 entry below records the original design.
+
 ## 2026-11-01 - Crafting actions run here; the client mod only asks (0.5.0)
 
 Crafting Tweaks' grid actions are server work (they move items), so they live in `inventory/crafting/` and

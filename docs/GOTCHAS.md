@@ -34,5 +34,6 @@
   `ContainerLevelAccess.NULL`.
 - **`ItemCraftedEvent` fires before the grid is consumed.** `LastCraft` records the pattern there; anything
   that needs the post-craft grid must not use that event.
-- **Protocol version 2.** 0.5.0 adds `crafting_action` and bumps `TweaksNetwork.PROTOCOL_VERSION`; mixed
-  0.4/0.5 client and server simply negotiate no Tweaks payloads (all are optional).
+- **Protocol version 2.** 0.5.0 bumped `TweaksNetwork.PROTOCOL_VERSION` for `crafting_action`; 0.6.0 removed
+  that payload but kept "2" so 0.5/0.6 still negotiate. Mixed 0.4 and later simply negotiate no Tweaks payloads
+  (all are optional).

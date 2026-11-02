@@ -116,12 +116,5 @@
   "evileye_tweaks.trees.too_big_to_scan": "This tree is too big to scan (more than %s blocks)",
   "evileye_tweaks.trees.too_big_to_fell": "This tree is too big to fell in one hit (more than %s blocks)",
   "evileye_tweaks.trees.toggle.enabled": "Tree felling enabled",
-  "evileye_tweaks.trees.toggle.disabled": "Tree felling disabled",
-  "evileye_tweaks.configuration.crafting": "Crafting-grid actions",
-  "evileye_tweaks.configuration.craftingActions": "Crafting-grid actions",
-  "evileye_tweaks.configuration.craftingActions.tooltip": "Perform the rotate, balance, spread, clear, refill, compress and stack-crafting requests sent by Evil Eye Client crafting keys.",
-  "evileye_tweaks.configuration.compressRequiresCraftingGrid": "Compress only in crafting screens",
-  "evileye_tweaks.configuration.compressRequiresCraftingGrid.tooltip": "Compress and decompress only while a crafting table or the player inventory is open.",
-  "evileye_tweaks.configuration.compressDenylist": "Compress denylist",
-  "evileye_tweaks.configuration.compressDenylist.tooltip": "Items the compress keys never craft."
+  "evileye_tweaks.trees.toggle.disabled": "Tree felling disabled"
 }
