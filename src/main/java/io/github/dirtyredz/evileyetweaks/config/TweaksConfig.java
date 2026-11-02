@@ -13,6 +13,15 @@ import java.util.Set;
  */
 public final class TweaksConfig {
     public static final ModConfigSpec SPEC;
+    private static final ModConfigSpec.BooleanValue AUTO_REFILL;
+    private static volatile boolean autoRefill = true;
+    private static final ModConfigSpec.BooleanValue TRANSFERS;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> DENIED_MENUS;
+    private static volatile boolean transfers = true;
+    private static volatile List<String> deniedMenus = io.github.dirtyredz.evileyetweaks.inventory.actions.MenuDenyPolicy.DEFAULT;
+    public static boolean transfers() { return transfers; }
+    public static List<String> deniedMenus() { return deniedMenus; }
+    public static boolean autoRefill() { return autoRefill; }
 
     private static final ModConfigSpec.BooleanValue FORCE_FUEL_ROUTING;
     private static final ModConfigSpec.BooleanValue ENABLE_DOORS;
@@ -51,6 +60,14 @@ public final class TweaksConfig {
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.push("transfer");
+        TRANSFERS = builder.define("enabled", true);
+        DENIED_MENUS = builder.defineListAllowEmpty("deniedMenus", deniedMenus, () -> "example:menu",
+                value -> value instanceof String text && text.contains(":"));
+        builder.pop();
+        builder.push("refill");
+        AUTO_REFILL = builder.comment("Allow negotiated clients to opt into hand refill and near-break tool swaps.").define("enabled", true);
+        builder.pop();
         builder.push("furnace");
         FORCE_FUEL_ROUTING = builder
                 .comment("Shift-clicking an item in the fuelgoeshere:forced_fuels tag (coal and charcoal by default)",
@@ -271,6 +288,9 @@ public final class TweaksConfig {
         trees = TREES.read();
         movement = MOVEMENT.read();
         cosmeticArmor = COSMETIC_ARMOR.read();
+        autoRefill = AUTO_REFILL.get();
+        transfers = TRANSFERS.get();
+        deniedMenus = List.copyOf(DENIED_MENUS.get());
     }
 
     public static void onConfigEvent(ModConfigEvent event) {

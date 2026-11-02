@@ -160,3 +160,7 @@ Behaviour study only; see Evil Eye Client's `docs/upstream-contracts.md` for the
   `ICuriosMenu` (implemented so `resetSlots` reaches the menu), `CurioSlot` (full constructor), `ICurioSlotExtension`
   (`getCloneStack`), the slot type's visibility, cosmetic and render-toggle flags, `SPacketSyncRender` (sent to
   tracking players and self after a render flag change). Not used: Curios's own menu paging (`maxSlotsPerPage`).
+
+## IPN replacement subset (0.8.0)
+
+The approved owner amendments are active for refill: offhand plus identical-first, tagged same-kind tool selection. Consumption matches all components, spare selection uses main inventory only and post-tick writes preserve nonempty remainders. Move-all uses the independently implemented merge-first planner. Sorting comparator parity and Dank bulk storage remain unfinished, with no live sort registration. No upstream code or assets were copied.

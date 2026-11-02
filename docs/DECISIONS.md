@@ -146,3 +146,9 @@ optional dependency and mixin are left out; add an adapter only if the pack adds
 ## 2026-11-02 - Stage IPN policies before mutation
 
 The approved replacement uses server-owned mutation through explicit storage adapters. The initial pure planners deliberately have no runtime registrations. Tool selection follows the owner amendment: identical item/components except damage first, then same tool kind, higher tier, remaining durability and inventory order. Consumption accepts selected-hand and offhand use provenance, exact components, largest supply stack and inventory-order ties. Main inventory indices 9..35 are the only supply candidates. These policies do not establish provenance by themselves.
+
+## 2026-11-02 - Restrict atomic commits to understood physical storage
+
+The no-storage-mod-dependencies rescope does not establish safe commit semantics for every Slot or capability implementation. This release subset accepts exact known vanilla menu, slot and backing classes, including distinct double-chest halves through a read-only accessor. It preflights a complete copied plan before writes; arbitrary handlers and callback rollback are excluded. Default menu exclusions additionally reject virtual/process families. Sorting parity and Dank's bulk seam remain inactive rather than substituting registry-id sorting or repeated Dank slot writes.
+
+Tool-kind matching uses vanilla tool item tags. The Tier API's attack bonus provides the tier ordering (wood/gold tie), then remaining durability and index; unknown non-tiered implementations tie at tier zero. This is explicit, bounded behavior rather than reflection into optional mods.

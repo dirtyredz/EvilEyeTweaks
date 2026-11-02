@@ -55,3 +55,6 @@ config="${mod_id}.slowfall.mixins.json"
     versionRange="[9.5.1,)"
     ordering="NONE"
     side="BOTH"
+
+[[mixins]]
+config="${mod_id}.inventory_actions.mixins.json"

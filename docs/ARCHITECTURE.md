@@ -144,3 +144,11 @@ CosmeticArmorSync -> cosmetic_armor payload -> client sink (own: login/respawn/d
 The IPN foundation accepts immutable facts, not live ItemStacks. A key must include item identity and every component; tool matching uses a second key omitting only damage. An adapter must supply disjoint physical storage identities, pickup/protection eligibility and capacities intersected with placement filters. These facts are not inferred from generic menu slots.
 
 SortPlanner rejects non-permutations, overflow, insufficient capacity and a restricted destination that prevents ordered packing. No partial plan escapes. MoveAllPlanner merges before using empty slots and keeps remainders at their original source indices. Counts use checked long arithmetic. Neither planner commits or claims rollback safety. Server snapshots, sessions, adapter-specific commit semantics and GameTests remain required before activation.
+
+## Inventory runtime subset (0.8.0)
+
+Transfer-v1 and refill-v1 are independently versioned optional payload groups; existing food/equipment protocol remains 2. Transfer descriptors contain only container id and server token. The token identifies the exact menu object, classified storage identities and copied full-menu snapshot. An attempt consumes the token. Planner inputs include slot pickup/placement constraints and item/slot capacities. A second full snapshot/topology check precedes committing known vanilla storage slots, followed by normal dirty/broadcast behavior. No arbitrary storage-mod or item-handler callback transaction is enabled.
+
+Refill state is transient per ServerPlayer object. Hand-specific destroy/use-finish events queue copied facts only for opted-in, unsuspended players. Post-tick checks age, selection, dimension, inventory menu, cursor and the final empty hand. Close/open/toss/lifecycle events clear pending intents. Near-break swaps run only after native operations and preserve both original ItemStack objects. Supply scanning is skipped unless an empty hand has provenance or a held tool is near breaking. No client classes are loaded on dedicated-server registration.
+
+The staged planner section remains applicable to sorting; move-all and refill now have the runtime above.

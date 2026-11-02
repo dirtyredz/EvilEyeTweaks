@@ -20,6 +20,17 @@ public final class TweaksNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("inventory_refill").versioned("1").optional().playToServer(
+                io.github.dirtyredz.evileyetweaks.inventory.refill.RefillPreferencesPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.refill.RefillPreferencesPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.refill.RefillPreferencesPayload::handle);
+        PayloadRegistrar transfers = event.registrar("inventory_transfer").versioned("1").optional();
+        transfers.playToClient(io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferStatePayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferStatePayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferStatePayload::handle);
+        transfers.playToServer(io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload::handle);
         PayloadRegistrar registrar = event.registrar(EvilEyeTweaks.MOD_ID).versioned(PROTOCOL_VERSION).optional();
         registrar.playToClient(PickupReceiptPayload.TYPE, PickupReceiptPayload.STREAM_CODEC, PickupReceiptPayload::handle);
         registrar.playToClient(FoodSnapshotPayload.TYPE, FoodSnapshotPayload.STREAM_CODEC, FoodSnapshotPayload::handle);

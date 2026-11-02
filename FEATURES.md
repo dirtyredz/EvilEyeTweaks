@@ -228,4 +228,12 @@ Let Me Despawn 1.26.10.2 with the pack's settings (`[despawn]`):
 
 ## IPN replacement status (unreleased)
 
-Only pure planning and refill-selection policies are staged. They do not currently sort, transfer or refill inventory in game. The existing release remains 0.7.0; IPN must remain installed until the runtime protocol, explicit adapters and acceptance tests are complete.
+Version 0.8.0 enables the bounded transfer/refill subset below. Sorting remains inactive; the pack retains IPN/libIPN for sorting. Dank and other modded-storage adapters remain unfinished.
+
+## Validated move-all and hand refill (0.8.0 subset)
+
+- Optional transfer-v1 payloads offer single-use snapshots for known vanilla chest/barrel/ender-chest, hopper, dispenser/dropper and shulker menus. Move-all merges first, keeps leftovers in their original slots and touches only storage plus the 27 main inventory slots. Full item/components are conserved. Double chests require two distinct known backing containers. Shulker placement filters are honored.
+- Every attempt checks the current menu object, container id, token, all snapshotted slots, cursor, liveness, stillValid, topology, active slots, pickup/placement rules and capacities before any writes. Unknown menu/slot/backing subclasses are refused; no generic mod callback rollback is promised. Config `[transfer] enabled` and `deniedMenus` (exact ids or namespace:*) can only narrow support.
+- Optional refill-v1 carries client opt-in and GUI suspension. Verified native use queues an intent; post-tick rechecks the empty result, player/level/selection and age, then chooses an exact component match from main storage. Both selected hand and offhand are supported. Nonempty remainders, null-hand crafting, manual drops, death and inactive clients do not refill.
+- Post-tick near-break swaps preserve worn tools. Identical item/components except damage win; fallback tool kinds are pickaxe/axe/shovel/hoe/sword item tags, with tier attack bonus then remaining durability then inventory index. Non-tiered items tie in tier. Loyalty tools never participate. `[refill] enabled` is a server kill switch; clients must opt in through the negotiated bridge.
+- No sort executor or Dank bulk adapter is enabled. The pure sort planner is still staged.

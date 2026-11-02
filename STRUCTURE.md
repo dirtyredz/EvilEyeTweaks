@@ -79,3 +79,11 @@ handlers -> `integration/ClientSinks` -> sinks registered by client mods (no com
 - `inventory/transfer/MoveAllPlanner` plans directional moves, preserving leftovers and protected slots.
 - `inventory/refill/RefillPolicy` selects exact consumed stacks and identical-first, same-kind tool spares.
 - Corresponding JUnit tests live under `src/test/java/.../inventory/`. No runtime caller, payload, mutation adapter or refill event handler is registered yet.
+
+## Inventory runtime subset (0.8.0)
+
+- `inventory/actions/PlainStorageMenu`, `MenuDenyPolicy`, `InventoryStackKey`: conservative vanilla classification, pure exclusions and copied stack identity; `actions/mixin/CompoundContainerAccess` inspects double-chest backing identities.
+- `inventory/transfer/MenuTransfers`, `TransferRequestPayload`, `TransferStatePayload`: single-use snapshots, preflight/commit and feature-v1 transport over MoveAllPlanner.
+- `inventory/refill/AutoRefill`, `RefillStacks`, `RefillPreferencesPayload`: native provenance, transient state, copied tool facts, post-tick writes and feature-v1 opt-in.
+- `integration/client/TransferClientBridge`, `RefillClientBridge`: physical-client-only IMC callbacks, payload delivery and lifecycle cleanup.
+- `src/gameTest/.../inventory/transfer/MenuTransfersGameTests`, `refill/AutoRefillGameTests`: live vanilla menus, conservation, stale/replay/alias rejection, native food/placement and same-kind swaps.
