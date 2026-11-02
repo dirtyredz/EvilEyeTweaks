@@ -151,4 +151,6 @@ Transfer-v1 and refill-v1 are independently versioned optional payload groups; e
 
 Refill state is transient per ServerPlayer object. Hand-specific destroy/use-finish events queue copied facts only for opted-in, unsuspended players. Post-tick checks age, selection, dimension, inventory menu, cursor and the final empty hand. Close/open/toss/lifecycle events clear pending intents. Near-break swaps run only after native operations and preserve both original ItemStack objects. Supply scanning is skipped unless an empty hand has provenance or a held tool is near breaking. No client classes are loaded on dedicated-server registration.
 
-The staged planner section remains applicable to sorting; move-all and refill now have the runtime above.
+Open, close and dimension-change events revoke transfer sessions immediately, including menu-object reuse
+between publisher ticks. The staged planner section remains applicable to sorting; move-all and refill
+now have the runtime above.

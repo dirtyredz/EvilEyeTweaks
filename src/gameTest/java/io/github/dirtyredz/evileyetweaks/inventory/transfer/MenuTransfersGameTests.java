@@ -58,6 +58,22 @@ public final class MenuTransfersGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void closingRevokesTokenEvenWhenSameMenuObjectIsReused(GameTestHelper helper) {
+        var f = open(helper, "close");
+        f.chest().setItem(0, new ItemStack(Items.DIAMOND, 12));
+        long token = MenuTransfers.describe(f.player());
+        var before = GameTestFixtures.multiset(f.menu());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                new net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Close(f.player(), f.menu()));
+        check(!MenuTransfers.execute(f.player(), 12, token, true), "close must immediately revoke the token");
+        check(GameTestFixtures.multiset(f.menu()).equals(before), "closed session cannot mutate storage");
+        long next = MenuTransfers.describe(f.player());
+        check(next != 0 && next != token, "reopened menu gets a fresh token even with unchanged contents");
+        check(MenuTransfers.execute(f.player(), 12, next, true), "fresh session still works");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void partialFitKeepsLeftoversInOriginalSlot(GameTestHelper helper) {
         var f = open(helper, "partial");
         for (int i = 9; i < 36; i++) f.player().getInventory().setItem(i, new ItemStack(Items.DIRT, 64));

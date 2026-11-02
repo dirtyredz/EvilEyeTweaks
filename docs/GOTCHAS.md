@@ -1,5 +1,9 @@
 # Gotchas
 
+- **Menu identity alone does not expire a transfer session.** A menu object can be reused between
+  publisher ticks. Revoke the token on open, close and dimension-change events, even if its slots
+  and contents still match. `MenuTransfersGameTests` reproduces close/reuse without an intervening tick.
+
 - **Mixin packages are exclusive and prefix-matched.** Any class under a config's `package` (including
   subpackages) cannot be loaded normally. Keep each feature's mixins in `<feature>/mixin/` and never put
   ordinary classes there. Accessor interfaces (`TrapDoorTypeAccessor`) are the exception you may cast to.

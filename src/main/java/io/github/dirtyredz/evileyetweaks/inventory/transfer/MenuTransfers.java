@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -36,6 +37,10 @@ public final class MenuTransfers {
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> SESSIONS.remove(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, event -> SESSIONS.remove(event.getOriginal()));
+        // Close/open may both occur between publisher ticks, including reuse of a menu object.
+        NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Close.class, event -> SESSIONS.remove(event.getEntity()));
+        NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, event -> SESSIONS.remove(event.getEntity()));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, event -> SESSIONS.remove(event.getEntity()));
     }
 
     private static boolean eligible(ServerPlayer player) {
