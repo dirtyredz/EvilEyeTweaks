@@ -80,8 +80,9 @@ repositories {
 dependencies {
     // Optional integration: compiled against, never bundled; reached only behind ModList.isLoaded("curios").
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
+    // The GameTest run uses the main runtime classpath, so the opt-in run adds Curios there (never otherwise).
     if (project.hasProperty("curiosContractTests")) {
-        gameTestRuntimeOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
+        runtimeOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
     }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'

@@ -5,6 +5,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -97,7 +98,9 @@ public final class CosmeticArmorSync {
             sender.accept(recipient, payload);
             return;
         }
-        if (recipient.connection != null && recipient.connection.hasChannel(CosmeticArmorSnapshotPayload.TYPE)) {
+        // Fake players (machines, GameTests) have no real connection to negotiate with.
+        if (!(recipient instanceof FakePlayer) && recipient.connection != null
+                && recipient.connection.hasChannel(CosmeticArmorSnapshotPayload.TYPE)) {
             PacketDistributor.sendToPlayer(recipient, payload);
         }
     }

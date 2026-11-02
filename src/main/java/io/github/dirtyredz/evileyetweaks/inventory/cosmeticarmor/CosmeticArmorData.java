@@ -56,6 +56,12 @@ public record CosmeticArmorData(CompoundTag[] stacks, int skinMask, Receipt rece
         stacks = stacks.clone();
     }
 
+    /** A copy of the slot array (records would otherwise expose the internal one). */
+    @Override
+    public CompoundTag[] stacks() {
+        return stacks.clone();
+    }
+
     /** The saved stack compound in storage slot {@code slot}, or {@code null} when empty. */
     public CompoundTag stack(int slot) {
         CompoundTag tag = stacks[slot];
@@ -133,13 +139,21 @@ public record CosmeticArmorData(CompoundTag[] stacks, int skinMask, Receipt rece
         }
         Receipt receipt = null;
         if (root.contains("Receipt")) {
-            CompoundTag r = root.getCompound("Receipt");
+            if (!(root.get("Receipt") instanceof CompoundTag r)) {
+                throw new InvalidDataException("receipt is not a compound");
+            }
             if (!r.contains("Format", Tag.TAG_STRING) || !r.contains("SourceHash", Tag.TAG_STRING)) {
                 throw new InvalidDataException("receipt is incomplete");
             }
             receipt = new Receipt(r.getString("Format"), r.getString("SourceHash"));
         }
-        CompoundTag legacy = root.contains("Legacy", Tag.TAG_COMPOUND) ? root.getCompound("Legacy").copy() : null;
+        CompoundTag legacy = null;
+        if (root.contains("Legacy")) {
+            if (!(root.get("Legacy") instanceof CompoundTag l)) {
+                throw new InvalidDataException("Legacy is not a compound");
+            }
+            legacy = l.copy();
+        }
         return new CosmeticArmorData(stacks, mask, receipt, legacy);
     }
 

@@ -1,0 +1,4 @@
+{
+  "entities": ["player"],
+  "slots": ["eetest_ring", "eetest_charm", "eetest_hidden", "eetest_locked"]
+}

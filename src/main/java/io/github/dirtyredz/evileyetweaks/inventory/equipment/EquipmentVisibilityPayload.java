@@ -75,14 +75,22 @@ public record EquipmentVisibilityPayload(int containerId, int session, int skinM
 
     public static void handle(EquipmentVisibilityPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (payload.skinMask() < 0 || payload.skinMask() > 0xF) {
-                return;
-            }
-            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof EquipmentMenu menu
-                    && menu.containerId == payload.containerId() && menu.session() == payload.session()
-                    && menu.stillValid(player)) {
-                menu.applyVisibility(payload);
+            if (context.player() instanceof ServerPlayer player) {
+                applyTo(player, payload);
             }
         });
+    }
+
+    /** Applies the request when it targets the player's open, current equipment session; false when refused. */
+    public static boolean applyTo(ServerPlayer player, EquipmentVisibilityPayload payload) {
+        if (payload.skinMask() < 0 || payload.skinMask() > 0xF || payload.entries().size() > MAX_ENTRIES) {
+            return false;
+        }
+        if (player.containerMenu instanceof EquipmentMenu menu && menu.containerId == payload.containerId()
+                && menu.session() == payload.session() && menu.stillValid(player)) {
+            menu.applyVisibility(payload);
+            return true;
+        }
+        return false;
     }
 }
