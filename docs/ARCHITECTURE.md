@@ -12,14 +12,17 @@ snapshot holder; there is no central tick handler.
   prediction (vanilla calls `quickMoveStack` on both sides), but it only answers a question; the
   menu's server result is authoritative and no client-side transaction exists.
 - Door propagation runs only for `ServerLevel`s.
-- No registry entries. Saved data (0.4.0) is limited to entity NBT keys: `evileye_tweaks:orb_values` on
+- One registry entry (0.7.0): the `evileye_tweaks:equipment` menu type (a `DeferredRegister`). Saved data is the owned
+  player document `evileye_tweaks:cosmetic_armor_v1` in the player's persistent data (below) plus entity NBT keys (0.4.0): `evileye_tweaks:orb_values` on
   experience orbs and `evileye_tweaks:despawn` on mobs that picked something up or came from a spawner;
-  NeoForge itself saves the day-time rate in level.dat. Removing the mod drops the keys (a clump then loads
+  NeoForge itself saves the day-time rate in level.dat. Removing the mod drops the entity keys (a clump then loads
   as one vanilla orb of its total, which vanilla saves as a short) and leaves the last day rate set.
 - One command: `/treefelling toggle` (any player; toggles a player tag).
-- Two optional server-to-client payloads (0.3.0): `pickup_receipt` and `food_snapshot`, registered
-  `optional()` under protocol "1" and sent only to connections that negotiated them. Vanilla clients
-  connect normally.
+- Five optional payloads, registered `optional()` under protocol "2" and sent only to connections that negotiated them:
+  server-to-client `pickup_receipt` and `food_snapshot` (0.3.0) and `cosmetic_armor` (0.7.0); client-to-server
+  `equipment_open` and `equipment_visibility` (0.7.0). Vanilla clients connect normally. The exception is the menu
+  registry entry: a NeoForge client without Tweaks 0.7+ can no longer join a server running it (registry sync); the
+  pack ships Tweaks on both sides.
 - Settings are read from immutable snapshots (`TweaksConfig.furnace()` / `doors()`), rebuilt on
   config load/reload.
 
@@ -92,3 +95,46 @@ log broken (BreakEvent) -> TreeFeller.canFell -> TreeScan.scan(origin, TreeBlock
 
 Conversions read the upstream save formats and write only the owned ones: `LegacyClumpsOrbData`
 (`clumpedMap`) and `LegacyDespawnData` (`almanac_picked_slots`, `letmedespawn_*`).
+
+## Cosmetic armour and the equipment menu (0.7.0)
+
+```
+player persistent data  evileye_tweaks:cosmetic_armor_v1  (CosmeticArmorData, schema v1)
+        ^ written on every change             |
+CosmeticArmorInventory (live Container per ServerPlayer) <- CosmeticArmorSlot (one item that canEquip there)
+        |                                     |
+   EquipmentMenu (0 result, 1-4 grid, 5-8 armour, 9-35 inv, 36-44 hotbar, 45 offhand, 46-49 cosmetic, 50+ curios)
+        |  + CuriosEquipmentMenu / CuriosEquipmentSlots (real CurioSlot, behind the Curios loader gate)
+        v
+CosmeticArmorSync -> cosmetic_armor payload -> client sink (own: login/respawn/dimension/change; others: StartTracking)
+```
+
+- **Schema.** `{Version 1, Items [{Slot 0..3 = feet, legs, chest, head, ...ItemStack.save}], SkinMask 0..15, optional
+  Receipt {Format, SourceHash}, optional opaque Legacy}`. Decoding is strict and never overwrites an unreadable
+  document. Removing the mod leaves the document in place.
+- **Lifecycle.** `LivingDropsEvent` (HIGHEST): cosmetic armour drops with the inventory unless keepInventory or
+  `[cosmeticArmor] keepThroughDeath`; a vanishing curse destroys. `PlayerEvent.Clone` copies the document explicitly,
+  because NeoForge copies only `PlayerPersisted`.
+- **Menu.** `EquipmentMenus` registers the type and validates opening (alive, not spectator, at most 512 curio slots).
+  A stack on the inventory cursor moves server-side to the new menu's cursor. The curio topology is fixed per
+  session: before every click and broadcast the menu compares a fingerprint (per handler identity, stack identities,
+  slot count, cosmetic and visibility flags); a mismatch, or Curios's own `resetSlots`, invalidates the session, which
+  then refuses clicks and closes through `stillValid`, returning the grid and cursor. Pick-all (double click) only
+  scans grid, inventory, hotbar and offhand.
+- **Transfer.** `EquipmentTransferPolicy` (pure): inventory and hotbar shift-click goes to the matching empty armour
+  slot, an empty offhand, functional curio slots, then the inventory/hotbar swap; never to cosmetic slots; everything
+  else goes to the inventory.
+- **Visibility.** The client sends its desired values (container id, session, skin mask, up to 512 `{id, index, render}`);
+  `applyTo` validates session, container and `stillValid` before the skin mask and the Curios render flags change. The render
+  flag is set only where Curios allows toggling and is synced with Curios's own `SPacketSyncRender`.
+- **Client contracts.** `integration/client/EquipmentClientBridge` (client only) registers the screen through
+  `RegisterMenuScreensEvent` using the factory Evil Eye Client sends (`equipment_screen_v1`), and sends back
+  `equipment_menu_description_v1` (`Function<AbstractContainerMenu, CompoundTag>`), `equipment_open_v1` (`BooleanSupplier`)
+  and `equipment_visibility_v1` (`Consumer<CompoundTag>`). Without a factory the menu closes at once. The display sink
+  `cosmetic_armor_display_v1` (`BiConsumer<UUID, CompoundTag>`) lives in `ClientSinks`.
+- **Migration hand-off.** `integration/migration/CosmeticArmorImportBridge` sends Evil Eye World Migration
+  `cosmetic_armor_import_v1` (`BiFunction<ServerPlayer, CompoundTag, Boolean>`). `CosmeticArmorImport` runs on the server
+  thread, accepts a complete document with a receipt only into an unused target, treats the same receipt as already
+  imported, and otherwise answers CONFLICT or INVALID.
+- **Curios** is a `compileOnly` optional dependency (`maven.theillusivec4.top`, 9.5.1+1.21.1); `-PcuriosContractTests`
+  adds `src/curiosGameTest/` and puts Curios on that run's runtime classpath.

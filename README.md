@@ -20,6 +20,7 @@ no code or assets were copied from any of them):
 | Slow Falling floats only after a real drop (stairs behave normally) | Evil Eye request (Everlasting Abilities slow falling) | 0.6.1 |
 | Experience orb clumping | Clumps 19.0.0.1 | 0.4.0 |
 | Despawn rules for mobs that picked things up, spawner mobs and endermen | Let Me Despawn 1.26.10.2 (and Almanac) | 0.4.0 |
+| Cosmetic armour storage, sync and death rules; one equipment menu with armour, cosmetic armour and both curio layers | Cosmetic Armor Reworked 1.21.1-v1 | 0.7.0 |
 
 Exact behaviour, settings and boundaries: [FEATURES.md](FEATURES.md). Upstream evidence and
 deliberate differences: [docs/upstream-contracts.md](docs/upstream-contracts.md).

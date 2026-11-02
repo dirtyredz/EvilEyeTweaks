@@ -1,8 +1,9 @@
 # Features
 
-All behaviour runs on the logical server; clients without the mod still see the results.
+All behaviour runs on the logical server. Since 0.7.0 the mod registers a menu type, so NeoForge clients must have it
+installed to join (the pack ships it on both sides); other rules still show their results to any client.
 Settings: `config/evileye_tweaks-common.toml`. Since 0.3.0 the server also produces two kinds of data
-for Evil Eye Client (pick-up receipts, food snapshots); clients without it never receive them. Since
+for Evil Eye Client (pick-up receipts, food snapshots, cosmetic armour); clients without Evil Eye Client never use them. Since
 0.4.0 the mod also holds the pack-wide gameplay rules below (attributes through despawning).
 
 ## Forced-fuel routing (`inventory/furnace/`, since 0.1.0)
@@ -98,7 +99,8 @@ The server half of Evil Eye Client's food overlays (replacing AppleSkin's sync).
 
 On the client, the payload handlers pass the values to sinks a client mod registers through inter-mod
 messages (`pickup_receipts`: `Consumer<ItemStack>`; `food_snapshots`: `BiConsumer<Float, Float>`), so
-no mod compiles against another. Without a registered sink the payloads are dropped.
+no mod compiles against another. Without a registered sink the payloads are dropped. Cosmetic armour display uses
+`cosmetic_armor_display_v1` (`BiConsumer<UUID, CompoundTag>`) the same way (see the next sections).
 
 ## Attribute limits (`entity/attributes/`, since 0.4.0)
 
@@ -188,3 +190,38 @@ Let Me Despawn 1.26.10.2 with the pack's settings (`[despawn]`):
 - Mobs from monster spawners (blocks and minecarts) ignore later persistence requests unless named. Mobs
   from trial spawners are not made persistent and despawn once their trial spawner no longer counts them.
 - Peaceful-difficulty despawning is vanilla. Saves from Let Me Despawn/Almanac convert on load.
+
+## Cosmetic armour (`inventory/cosmeticarmor/`, since 0.7.0, replaces Cosmetic Armor Reworked's storage)
+
+- Four cosmetic slots per player (head, chest, legs, feet), one item each, accepting what the real slot accepts
+  (`canEquip`); taking an item out is always allowed. They change appearance only: no attributes, no enchantments
+  or armour value. A skin mask (4 bits) per player hides the armour at a position, real and cosmetic.
+- Stored in the player's persistent data under `evileye_tweaks:cosmetic_armor_v1` (schema in ARCHITECTURE); an
+  unreadable document is never overwritten.
+- Death: cosmetic armour drops with the inventory unless keepInventory is on or `[cosmeticArmor] keepThroughDeath`
+  is true (default false); the vanishing curse destroys it. It is copied to the new player on clone.
+- Sync: an optional `cosmetic_armor` payload to negotiated clients: the player's own on login, respawn, dimension
+  change and every change; others' when they start tracking; a removal on logout. Fake players are skipped.
+- Import: Evil Eye World Migration hands a converted document in through `cosmetic_armor_import_v1`; it is accepted
+  only into a player with no cosmetic data, the same receipt is a no-op, anything else is CONFLICT or INVALID.
+- Settings: `[cosmeticArmor] shown = true` (draw cosmetics on players; off keeps every stored item and the panel
+  still edits it), `keepThroughDeath = false`.
+- Not ported: CAR's `/coshat` and `/clearcosarmor` commands.
+
+## Equipment menu (`inventory/equipment/`, `integration/curios/`, since 0.7.0)
+
+- One server menu, `evileye_tweaks:equipment`, holding the result and 2x2 crafting grid, real armour, the inventory,
+  hotbar and offhand, four cosmetic armour slots and, with Curios present, every visible curio type's functional
+  and cosmetic slots at once (no editing-layer switch). Slot indices are fixed per session (see ARCHITECTURE).
+- Opened by Evil Eye Client's panel request (the Curios key or inventory button there); refused when the player is
+  dead or a spectator or has more than 512 curio slots. No recipe book. Closing returns the grid and the cursor.
+- Curio slots are Curios's own slots, so validation, equip events, binding curse and slot extensions behave as in
+  Curios's screen. Only types visible in GUIs are listed; a type without cosmetics has no cosmetic slot; creative
+  clone honours `ICurioSlotExtension.getCloneStack`.
+- Shift-click: from inventory/hotbar to the matching empty armour slot, an empty offhand, functional curio slots,
+  then between inventory and hotbar; never into cosmetic slots; from any other slot to the inventory.
+- A change of the curio topology (slots added or removed, handler replaced, visibility changed) closes the open
+  panel safely; reopen it.
+- Visibility: the client can set the skin mask and the render flag of curio slots (where Curios allows toggling);
+  the server validates the session first.
+- Without Evil Eye Client the menu closes at once; Curios's own screen is unaffected.

@@ -42,3 +42,24 @@
 - **Protocol version 2.** 0.5.0 bumped `TweaksNetwork.PROTOCOL_VERSION` for `crafting_action`; 0.6.0 removed
   that payload but kept "2" so 0.5/0.6 still negotiate. Mixed 0.4 and later simply negotiate no Tweaks payloads
   (all are optional).
+- **Curios slots use the stock constructor.** `CuriosEquipmentSlots` builds `CurioSlot` with the full 11-argument
+  constructor the stock Curios menu uses (functional over `getStacks()`, cosmetic over `getCosmeticStacks()`), so
+  `isItemValid`, equip events and slot extensions stay upstream. A shorter constructor or a plain `Slot` silently
+  skips them. Re-check the signature after a Curios bump (contract GameTests: `-PcuriosContractTests`).
+- **Topology changes invalidate the session.** The menu fingerprints each handler (identity, stack identities, slot
+  count, cosmetic and visible flags) at opening and compares before every click and broadcast; `resetSlots` (called by
+  Curios) also invalidates. An invalid session refuses clicks and closes through `stillValid`. Do not renumber slots
+  under an open screen.
+- **A NeoForge client without Tweaks cannot join** a server running 0.7+: the menu type is in the registry, which is
+  synced. Optional payloads do not help here. The pack ships Tweaks on both sides.
+- **Cosmetic sync skips fake players.** `CosmeticArmorSync` ignores `FakePlayer`s (no connection); do not rely on a
+  snapshot reaching mod-spawned players.
+- **The QUICK_MOVE loop lives in `AbstractContainerMenu.doClick`.** Vanilla repeats `quickMoveStack` until it returns
+  empty or the slot stops matching, so `EquipmentMenu.quickMoveStack` must return `ItemStack.EMPTY` when nothing moved
+  or it loops; it cannot loop itself.
+- **`ArmorSlot` is package-private upstream**, hence `EquipmentArmorSlot` (vanilla armour rules, copied as behaviour
+  only). Equip rules for cosmetic slots are `canEquip`, without the real slot's binding-curse restriction.
+- **NeoForge copies only `PlayerPersisted` on clone.** The cosmetic document lives in persistent data, so
+  `CosmeticArmorLifecycle` copies it on `PlayerEvent.Clone` itself; a respawn without that loses everything.
+- **Creative CLONE in the equipment menu honours `ICurioSlotExtension.getCloneStack`**, like the stock menu; skipping it
+  would clone items Curios wants stripped.

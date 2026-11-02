@@ -141,3 +141,22 @@ The crafting-grid actions were ported in 0.5.0 and removed in 0.6.0 (owner decis
 The jar hashes recorded then: `craftingtweaks-neoforge-1.21.1-21.1.11.jar`
 `0964fefc4a07120a53232b2d934fac4baf15fdaa99b69add30a18a642bc1cf98`, `balm-neoforge-1.21.1-21.0.66.jar`
 `6be660e1f6d169553bf44f66d4f78bb9e96a1d66ce108d9608819e3ce6bfba34` (both All Rights Reserved).
+
+## Cosmetic Armor Reworked 1.21.1-v1 and Curios 9.5.1 (0.7.0)
+
+Behaviour study only; see Evil Eye Client's `docs/upstream-contracts.md` for the full CAR surface and the plan
+(`artifacts/minecraft-mods/jobs/2026-11-01-equipment-screen-plan/`).
+
+| Jar | SHA-256 | Licence |
+|---|---|---|
+| `cosmeticarmorreworked-1.21.1-v1-neoforge.jar` (CurseForge 237307 / 5610814) | `6328049755735159c55f5918ac301cff53a8d8790c3fe63e32e7d8a0e37f123f` | not recorded; behaviour only |
+| `curios-neoforge` 9.5.1+1.21.1 (compile-only API, `maven.theillusivec4.top`) | resolved from Maven | not recorded here |
+
+- **CAR parity.** Kept: four slots (storage 0..3 = feet..head), one item per slot with `canEquip`, skin flags, the
+  appearance rule (skin hides, else cosmetic, else real), drop-with-inventory unless keep-through-death (pack value
+  false). Changed: owned schema and key; the file's `Hidden` string is retained only as opaque `Legacy` metadata and is
+  not reinterpreted as render flags. Dropped: `/coshat`, `/clearcosarmor`, CAR's separate menu and payloads.
+- **Curios 9.5.1 surfaces used.** `CuriosApi` handler lookup, `ICuriosItemHandler` stacks and cosmetic stacks,
+  `ICuriosMenu` (implemented so `resetSlots` reaches the menu), `CurioSlot` (full constructor), `ICurioSlotExtension`
+  (`getCloneStack`), the slot type's visibility, cosmetic and render-toggle flags, `SPacketSyncRender` (sent to
+  tracking players and self after a render flag change). Not used: Curios's own menu paging (`maxSlotsPerPage`).

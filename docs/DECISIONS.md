@@ -17,6 +17,29 @@ is read from each side's own config. **Rejected:** a per-tick player handler tha
 and work); overriding gravity through the GRAVITY attribute (would also change normal gravity and need modifier sync);
 a server-only change (the local player simulates its own gravity, the server never would).
 
+## 2026-11-01 - Cosmetic armour and the equipment menu are owned here (0.7.0)
+
+**Decision.** Cosmetic armour is cosmetic-only (appearance, no stats) and stored in this mod's own player
+document `evileye_tweaks:cosmetic_armor_v1`; one server menu (`evileye_tweaks:equipment`) holds armour, cosmetic
+armour, the 2x2 grid, the inventory and every Curios slot, so both curio layers are editable simultaneously and a
+single cursor and slot-index space exist. Death follows the inventory (drops unless keepInventory or
+`keepThroughDeath`); the vanishing curse destroys. Evil Eye Client supplies the screen; this mod never names a
+client class. **Why:** the consolidation ruling retires Cosmetic Armor Reworked (CAR); a combined view over CAR's
+separate menu cannot share a cursor. Persistent data under a versioned key keeps the owned schema independent of
+CAR's file and lets migration prove an import by receipt. **Rejected:** a CAR-backed companion menu (keeps the
+dependency); paging curios server-side as Curios's screen does (breaks stable slot identities, so the
+client scrolls a viewport over all slots); renumbering slots live on a topology change (the session closes and
+reopens instead); a CurioSlot subclass or reimplementation (the real constructor keeps validation, events and
+extensions upstream). **Tradeoffs:** a NeoForge client without Tweaks 0.7+ cannot join, because the menu is a registry
+entry; a menu invalidated by a topology change must be reopened.
+
+## 2026-11-01 - Optional payloads stay on protocol "2"
+
+**Decision.** The cosmetic armour snapshot and the two equipment requests are new payloads on the existing optional
+channel; `PROTOCOL_VERSION` stays "2". **Why:** an optional channel negotiates by presence, and 0.5/0.6/0.7 all
+share the same pick-up and food payloads; bumping would split working pairs. The registry entry is the one change
+that does gate joining.
+
 ## 2026-11-01 - Crafting-grid actions removed (0.6.0)
 
 **Decision.** `inventory/crafting/` (rotate, balance, spread, clear, refill last, compress/decompress, stack
