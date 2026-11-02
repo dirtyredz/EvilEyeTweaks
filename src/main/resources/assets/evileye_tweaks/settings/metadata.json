@@ -1,0 +1,36 @@
+{
+  "movement.slowFallingMinDrop": {
+    "label": "Slow Falling minimum drop",
+    "unit": "blocks",
+    "activation": "Next tick; authoritative client prediction"
+  },
+  "furnace.forceFuelRouting": {
+    "label": "Prefer the furnace fuel slot",
+    "activation": "Next inventory action; authoritative client prediction"
+  },
+  "pets.follow.ownerNearbyRadius": {
+    "label": "Portal owner distance",
+    "unit": "blocks",
+    "activation": "Next portal decision; authoritative client prediction"
+  },
+  "pets.combat.sweepSparesPets": {
+    "label": "Sweeps spare your pets",
+    "activation": "Next combat decision; authoritative client prediction"
+  },
+  "attributes.attributeLimits": {
+    "label": "Attribute limits",
+    "activation": "Needs process restart on server and client; coordinate startup configs"
+  },
+  "sorting.enabled": {
+    "label": "Allow inventory sorting",
+    "description": "Allow compatible clients to request validated sorting of supported inventories."
+  },
+  "transfer.enabled": {
+    "label": "Allow inventory transfers",
+    "description": "Allow compatible clients to move items between their inventory and supported storage."
+  },
+  "transfer.deniedMenus": {
+    "label": "Excluded transfer menus",
+    "description": "Menu identifiers that must never accept inventory action requests. Entries preserve order; matching rules remain those of the inventory feature."
+  }
+}
