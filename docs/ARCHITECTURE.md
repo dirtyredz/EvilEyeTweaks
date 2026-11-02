@@ -138,3 +138,9 @@ CosmeticArmorSync -> cosmetic_armor payload -> client sink (own: login/respawn/d
   imported, and otherwise answers CONFLICT or INVALID.
 - **Curios** is a `compileOnly` optional dependency (`maven.theillusivec4.top`, 9.5.1+1.21.1); `-PcuriosContractTests`
   adds `src/curiosGameTest/` and puts Curios on that run's runtime classpath.
+
+## Staged inventory planners (not connected)
+
+The IPN foundation accepts immutable facts, not live ItemStacks. A key must include item identity and every component; tool matching uses a second key omitting only damage. An adapter must supply disjoint physical storage identities, pickup/protection eligibility and capacities intersected with placement filters. These facts are not inferred from generic menu slots.
+
+SortPlanner rejects non-permutations, overflow, insufficient capacity and a restricted destination that prevents ordered packing. No partial plan escapes. MoveAllPlanner merges before using empty slots and keeps remainders at their original source indices. Counts use checked long arithmetic. Neither planner commits or claims rollback safety. Server snapshots, sessions, adapter-specific commit semantics and GameTests remain required before activation.

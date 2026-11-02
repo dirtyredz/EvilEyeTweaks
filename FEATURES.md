@@ -225,3 +225,7 @@ Let Me Despawn 1.26.10.2 with the pack's settings (`[despawn]`):
 - Visibility: the client can set the skin mask and the render flag of curio slots (where Curios allows toggling);
   the server validates the session first.
 - Without Evil Eye Client the menu closes at once; Curios's own screen is unaffected.
+
+## IPN replacement status (unreleased)
+
+Only pure planning and refill-selection policies are staged. They do not currently sort, transfer or refill inventory in game. The existing release remains 0.7.0; IPN must remain installed until the runtime protocol, explicit adapters and acceptance tests are complete.

@@ -71,3 +71,11 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 `DaySpeedPolicy`, `SlowFallPolicy`, `EquipmentSlotLayout` and `EquipmentTransferPolicy` import no world state and are unit-tested directly. Entity and world features depend on
 `config` only; none depends on another feature except that the equipment menu embeds the cosmetic armour container and (behind the Curios gate) `integration/curios` extends the menu. Payload
 handlers -> `integration/ClientSinks` -> sinks registered by client mods (no compile dependency).
+
+## IPN replacement foundation (unreleased)
+
+- `inventory/actions/InventoryPlan` holds immutable slot/key/count facts shared by the pure planners.
+- `inventory/sorting/SortPlanner` validates source permutations and merge/pack capacity before returning a complete plan.
+- `inventory/transfer/MoveAllPlanner` plans directional moves, preserving leftovers and protected slots.
+- `inventory/refill/RefillPolicy` selects exact consumed stacks and identical-first, same-kind tool spares.
+- Corresponding JUnit tests live under `src/test/java/.../inventory/`. No runtime caller, payload, mutation adapter or refill event handler is registered yet.

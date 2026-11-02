@@ -142,3 +142,7 @@ classes). Consequence: the pack must not list `fuelgoeshere` in pack_test `remov
 
 Fuel Goes Here also mixes into Iron Furnaces' container. Iron Furnaces is not in the pack, so the
 optional dependency and mixin are left out; add an adapter only if the pack adds it.
+
+## 2026-11-02 - Stage IPN policies before mutation
+
+The approved replacement uses server-owned mutation through explicit storage adapters. The initial pure planners deliberately have no runtime registrations. Tool selection follows the owner amendment: identical item/components except damage first, then same tool kind, higher tier, remaining durability and inventory order. Consumption accepts selected-hand and offhand use provenance, exact components, largest supply stack and inventory-order ties. Main inventory indices 9..35 are the only supply candidates. These policies do not establish provenance by themselves.
