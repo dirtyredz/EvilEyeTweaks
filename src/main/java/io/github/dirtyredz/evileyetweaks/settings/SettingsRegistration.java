@@ -33,9 +33,17 @@ public final class SettingsRegistration {
         }));
         bus.addListener(RegisterPayloadHandlersEvent.class,SettingsNetwork::register);
         bus.addListener(InterModProcessEvent.class,e->EssentialsSettingsProvider.process(e,REGISTRY));
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,net.neoforged.fml.event.config.ModConfigEvent.Reloading.class,event->{
+            if(event.getConfig().getSpec()!=TweaksConfig.SPEC)return;
+            var server=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            if(server!=null)server.execute(()->server.getPlayerList().getPlayers().forEach(SettingsRegistration::publishPrediction));
+        });
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class,e->{service=new SettingsService(REGISTRY);assemblies.clear();predictions.clear();published.clear();subscribers.clear();});
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class,e->{service=null;assemblies.clear();predictions.clear();published.clear();subscribers.clear();});
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class,SettingsRegistration::tick);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class,event->{
+            if(event.getEntity() instanceof ServerPlayer player)publishPrediction(player);
+        });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class,e->{
             UUID id=e.getEntity().getUUID();assemblies.remove(id);predictions.remove(id);published.remove(id);subscribers.remove(id);
             if(service!=null)service.forget(id);
@@ -64,13 +72,18 @@ public final class SettingsRegistration {
         if(!(event.getEntity() instanceof ServerPlayer player)||service==null
                 ||player instanceof net.neoforged.neoforge.common.util.FakePlayer||player.tickCount%20!=0
                 ||!player.connection.hasChannel(SettingsResponsePayload.TYPE))return;
-        Map<String,Object> projection=RemoteGameplaySettings.local();
-        if(!projection.equals(predictions.put(player.getUUID(),projection)))
-            SettingsNetwork.send(player,Map.of("kind","prediction","session",service.session(),"values",projection));
+        publishPrediction(player);
         if(subscribers.contains(player.getUUID())){
             Map<String,Object> catalog=service.catalog(SettingsService.mayEdit(player),0L);
             int hash=catalog.hashCode();
             if(!Objects.equals(published.put(player.getUUID(),hash),hash))SettingsNetwork.send(player,catalog);
         }
+    }
+    private static void publishPrediction(ServerPlayer player){
+        if(service==null||player instanceof net.neoforged.neoforge.common.util.FakePlayer
+                ||player.connection==null||!player.connection.hasChannel(SettingsResponsePayload.TYPE))return;
+        Map<String,Object> projection=RemoteGameplaySettings.local();
+        if(!projection.equals(predictions.put(player.getUUID(),projection)))
+            SettingsNetwork.send(player,Map.of("kind","prediction","session",service.session(),"values",projection));
     }
 }
