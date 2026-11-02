@@ -37,6 +37,7 @@ public final class TweaksConfig {
     private static final PetSettings.Spec PETS;
     private static final TreeSettings.Spec TREES;
     private static final MovementSettings.Spec MOVEMENT;
+    private static final CosmeticArmorSettings.Spec COSMETIC_ARMOR;
 
     private static volatile AttributeSettings attributes = AttributeSettings.DEFAULT;
     private static volatile BedrockSettings bedrock = BedrockSettings.DEFAULT;
@@ -46,6 +47,7 @@ public final class TweaksConfig {
     private static volatile PetSettings pets = PetSettings.DEFAULT;
     private static volatile TreeSettings trees = TreeSettings.DEFAULT;
     private static volatile MovementSettings movement = MovementSettings.DEFAULT;
+    private static volatile CosmeticArmorSettings cosmeticArmor = CosmeticArmorSettings.DEFAULT;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -112,6 +114,7 @@ public final class TweaksConfig {
         PETS = new PetSettings.Spec(builder);
         TREES = new TreeSettings.Spec(builder);
         MOVEMENT = new MovementSettings.Spec(builder);
+        COSMETIC_ARMOR = new CosmeticArmorSettings.Spec(builder);
         SPEC = builder.build();
     }
 
@@ -166,6 +169,10 @@ public final class TweaksConfig {
         return movement;
     }
 
+    public static CosmeticArmorSettings cosmeticArmor() {
+        return cosmeticArmor;
+    }
+
 
     /** Replaces the furnace snapshot; GameTests use this around a batch, then {@link #reload()}. */
     public static void applyFurnace(FurnaceSettings settings) {
@@ -217,6 +224,11 @@ public final class TweaksConfig {
         trees = settings;
     }
 
+    /** Replaces the cosmetic armour snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyCosmeticArmor(CosmeticArmorSettings settings) {
+        cosmeticArmor = settings;
+    }
+
 
     /** Replaces the movement snapshot; GameTests use this around a batch, then {@link #reload()}. */
     public static void applyMovement(MovementSettings settings) {
@@ -238,6 +250,7 @@ public final class TweaksConfig {
             pets = PetSettings.DEFAULT;
             trees = TreeSettings.DEFAULT;
             movement = MovementSettings.DEFAULT;
+            cosmeticArmor = CosmeticArmorSettings.DEFAULT;
             return;
         }
         furnace = new FurnaceSettings(FORCE_FUEL_ROUTING.get());
@@ -257,6 +270,7 @@ public final class TweaksConfig {
         pets = PETS.read();
         trees = TREES.read();
         movement = MOVEMENT.read();
+        cosmeticArmor = COSMETIC_ARMOR.read();
     }
 
     public static void onConfigEvent(ModConfigEvent event) {

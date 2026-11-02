@@ -116,5 +116,11 @@
   "evileye_tweaks.trees.too_big_to_scan": "This tree is too big to scan (more than %s blocks)",
   "evileye_tweaks.trees.too_big_to_fell": "This tree is too big to fell in one hit (more than %s blocks)",
   "evileye_tweaks.trees.toggle.enabled": "Tree felling enabled",
-  "evileye_tweaks.trees.toggle.disabled": "Tree felling disabled"
+  "evileye_tweaks.trees.toggle.disabled": "Tree felling disabled",
+  "evileye_tweaks.equipment.title": "Equipment",
+  "evileye_tweaks.equipment.changed": "Your equipment slots changed, so the equipment panel closed. Open it again to continue.",
+  "evileye_tweaks.equipment.too_many": "You have more equipment slots than the equipment panel can show.",
+  "evileye_tweaks.configuration.cosmeticArmor": "Cosmetic armour",
+  "evileye_tweaks.configuration.cosmeticArmorShown": "Show cosmetic armour",
+  "evileye_tweaks.configuration.cosmeticArmorKeepThroughDeath": "Keep cosmetic armour on death"
 }

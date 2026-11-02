@@ -20,6 +20,12 @@ sourceSets {
     gameTest {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
+        // Opt-in Curios contract GameTests (-PcuriosContractTests): compiled into the GameTest mod only for that
+        // run, with Curios on the runtime classpath. Ordinary GameTests run without Curios.
+        if (project.hasProperty("curiosContractTests")) {
+            java.srcDir "src/curiosGameTest/java"
+            resources.srcDir "src/curiosGameTest/resources"
+        }
     }
 }
 
@@ -63,10 +69,21 @@ neoForge {
 }
 
 repositories {
+    maven {
+        name = "Illusive Soulworks (Curios)"
+        url = "https://maven.theillusivec4.top/"
+        content { includeGroup "top.theillusivec4.curios" }
+    }
     mavenCentral()
 }
 
 dependencies {
+    // Optional integration: compiled against, never bundled; reached only behind ModList.isLoaded("curios").
+    compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
+    if (project.hasProperty("curiosContractTests")) {
+        gameTestRuntimeOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
+    }
+
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

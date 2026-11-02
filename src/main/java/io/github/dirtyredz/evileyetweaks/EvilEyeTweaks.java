@@ -7,7 +7,11 @@ import io.github.dirtyredz.evileyetweaks.entity.despawn.MobDespawnHooks;
 import io.github.dirtyredz.evileyetweaks.entity.pets.Pets;
 import io.github.dirtyredz.evileyetweaks.entity.slowfall.SlowFalling;
 import io.github.dirtyredz.evileyetweaks.food.FoodSnapshotProducer;
-import io.github.dirtyredz.evileyetweaks.integration.ClientSinks;
+import io.github.dirtyredz.evileyetweaks.integration.InterModMessages;
+import io.github.dirtyredz.evileyetweaks.integration.client.EquipmentClientBridge;
+import io.github.dirtyredz.evileyetweaks.integration.migration.CosmeticArmorImportBridge;
+import io.github.dirtyredz.evileyetweaks.inventory.cosmeticarmor.CosmeticArmorLifecycle;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenus;
 import io.github.dirtyredz.evileyetweaks.network.TweaksNetwork;
 import io.github.dirtyredz.evileyetweaks.pickup.PickupReceiptProducer;
 import io.github.dirtyredz.evileyetweaks.world.time.DayClock;
@@ -20,7 +24,9 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -42,7 +48,7 @@ public final class EvilEyeTweaks {
         NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, RedstoneDoorHandler::onLevelUnload);
 
         modBus.addListener(RegisterPayloadHandlersEvent.class, TweaksNetwork::register);
-        modBus.addListener(InterModProcessEvent.class, ClientSinks::onProcess);
+        modBus.addListener(InterModProcessEvent.class, InterModMessages::onProcess);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ItemEntityPickupEvent.Pre.class, PickupReceiptProducer::onPickupStart);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ItemEntityPickupEvent.Pre.class, PickupReceiptProducer::onPickupEnd);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, FoodSnapshotProducer::onPlayerTick);
@@ -57,5 +63,13 @@ public final class EvilEyeTweaks {
         TreeFeller.register();
         LeafDecayScheduler.register();
         TreeFellingCommand.register();
+
+        // Equipment panel: owned cosmetic armour and the combined equipment menu (screen supplied by Evil Eye Client).
+        EquipmentMenus.register(modBus);
+        CosmeticArmorLifecycle.register();
+        modBus.addListener(InterModEnqueueEvent.class, CosmeticArmorImportBridge::enqueue);
+        if (FMLEnvironment.dist.isClient()) {
+            EquipmentClientBridge.register(modBus);
+        }
     }
 }
