@@ -16,6 +16,9 @@ public final class TweaksConfig {
     private static final ModConfigSpec.BooleanValue AUTO_REFILL;
     private static volatile boolean autoRefill = true;
     private static final ModConfigSpec.BooleanValue TRANSFERS;
+    private static final ModConfigSpec.BooleanValue SORTING;
+    private static volatile boolean sorting = true;
+    public static boolean sorting() { return sorting; }
     private static final ModConfigSpec.ConfigValue<List<? extends String>> DENIED_MENUS;
     private static volatile boolean transfers = true;
     private static volatile List<String> deniedMenus = io.github.dirtyredz.evileyetweaks.inventory.actions.MenuDenyPolicy.DEFAULT;
@@ -60,6 +63,9 @@ public final class TweaksConfig {
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.push("sorting");
+        SORTING = builder.define("enabled", true);
+        builder.pop();
         builder.push("transfer");
         TRANSFERS = builder.define("enabled", true);
         DENIED_MENUS = builder.defineListAllowEmpty("deniedMenus", deniedMenus, () -> "example:menu",
@@ -289,6 +295,7 @@ public final class TweaksConfig {
         movement = MOVEMENT.read();
         cosmeticArmor = COSMETIC_ARMOR.read();
         autoRefill = AUTO_REFILL.get();
+        sorting = SORTING.get();
         transfers = TRANSFERS.get();
         deniedMenus = List.copyOf(DENIED_MENUS.get());
     }

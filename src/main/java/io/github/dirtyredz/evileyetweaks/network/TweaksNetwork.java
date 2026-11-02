@@ -31,6 +31,13 @@ public final class TweaksNetwork {
         transfers.playToServer(io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload.TYPE,
                 io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload.STREAM_CODEC,
                 io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload::handle);
+        PayloadRegistrar sorting = event.registrar("inventory_sort").versioned("1").optional();
+        sorting.playToClient(io.github.dirtyredz.evileyetweaks.inventory.sorting.SortStatePayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.sorting.SortStatePayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.sorting.SortStatePayload::handle);
+        sorting.playToServer(io.github.dirtyredz.evileyetweaks.inventory.sorting.SortRequestPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.sorting.SortRequestPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.sorting.SortRequestPayload::handle);
         PayloadRegistrar registrar = event.registrar(EvilEyeTweaks.MOD_ID).versioned(PROTOCOL_VERSION).optional();
         registrar.playToClient(PickupReceiptPayload.TYPE, PickupReceiptPayload.STREAM_CODEC, PickupReceiptPayload::handle);
         registrar.playToClient(FoodSnapshotPayload.TYPE, FoodSnapshotPayload.STREAM_CODEC, FoodSnapshotPayload::handle);

@@ -72,13 +72,13 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 `config` only; none depends on another feature except that the equipment menu embeds the cosmetic armour container and (behind the Curios gate) `integration/curios` extends the menu. Payload
 handlers -> `integration/ClientSinks` -> sinks registered by client mods (no compile dependency).
 
-## IPN replacement foundation (unreleased)
+## Inventory planners
 
 - `inventory/actions/InventoryPlan` holds immutable slot/key/count facts shared by the pure planners.
 - `inventory/sorting/SortPlanner` validates source permutations and merge/pack capacity before returning a complete plan.
 - `inventory/transfer/MoveAllPlanner` plans directional moves, preserving leftovers and protected slots.
 - `inventory/refill/RefillPolicy` selects exact consumed stacks and identical-first, same-kind tool spares.
-- Corresponding JUnit tests live under `src/test/java/.../inventory/`. No runtime caller, payload, mutation adapter or refill event handler is registered yet.
+- Corresponding JUnit tests live under `src/test/java/.../inventory/`.
 
 ## Inventory runtime subset (0.8.0)
 
@@ -87,3 +87,7 @@ handlers -> `integration/ClientSinks` -> sinks registered by client mods (no com
 - `inventory/refill/AutoRefill`, `RefillStacks`, `RefillPreferencesPayload`: native provenance, transient state, copied tool facts, post-tick writes and feature-v1 opt-in.
 - `integration/client/TransferClientBridge`, `RefillClientBridge`: physical-client-only IMC callbacks, payload delivery and lifecycle cleanup.
 - `src/gameTest/.../inventory/transfer/MenuTransfersGameTests`, `refill/AutoRefillGameTests`: live vanilla menus, conservation, stale/replay/alias rejection, native food/placement and same-kind swaps.
+
+## Inventory actions (0.8.1)
+
+inventory/actions/StorageAccess owns inspected storage capacities and commit semantics; PlainStorageMenu classifies vanilla storage and the 27-slot player region. inventory/sorting/ supplies SortPlanner and bounded sort-v1 request/state codecs; inventory/transfer/MenuTransfers owns the shared single-use snapshots and atomic commit. integration/dank/DankInventoryAccess owns Dank bulk storage. src/inventoryGameTest/ adds opt-in live Dank tests via -PinventoryContractTests, using the cached hosted CurseMaven dependency.

@@ -163,4 +163,8 @@ Behaviour study only; see Evil Eye Client's `docs/upstream-contracts.md` for the
 
 ## IPN replacement subset (0.8.0)
 
-The approved owner amendments are active for refill: offhand plus identical-first, tagged same-kind tool selection. Consumption matches all components, spare selection uses main inventory only and post-tick writes preserve nonempty remainders. Move-all uses the independently implemented merge-first planner. Sorting comparator parity and Dank bulk storage remain unfinished, with no live sort registration. No upstream code or assets were copied.
+The approved owner amendments are active for refill: offhand plus identical-first, tagged same-kind tool selection. Consumption matches all components, spare selection uses main inventory only and post-tick writes preserve nonempty remainders. Move-all uses the independently implemented merge-first planner. This historical subset lacked sorting and Dank bulk storage; 0.8.1 connects both below. No upstream code or assets were copied.
+
+## Inventory actions (0.8.1)
+
+Round-4 sorting follows DEFAULT/SEARCH_TAB: localized custom name (blank last), first item-identity search rank (missing -1), tooltip-ordered enchantments, damage, localized display name, ordered potion effects, then supported component values and stable ties. Inspected IPN 2.2.5 component behavior includes sorted shared keys, map size, typed NBT, text contents/siblings, map/dyed values, projectiles, enchantment score and potion score. No upstream implementation, translations or assets copied. Dank Storage 20 (CurseMaven 335673/7539725) exposes the bulk setItemsDank/setDirty(false) seam.

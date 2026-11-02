@@ -70,4 +70,7 @@
 
 - **Double-chest identity matters.** CompoundContainer's two delegates are private; the inventory-actions accessor verifies exact known halves and rejects identical aliases before bulk mutation. It does not recurse into unknown compound storage.
 - **Use-finish precedes held-result replacement.** Refill only queues intent there and commits at post tick, preserving bowls/bottles and TreeFeller's live tool reference. Null-hand destroy events are crafting, not hand use.
-- **0.8.0 is an IPN subset.** Keep IPN/libIPN for sorting. Do not enable both IPN and owned refill/move-all. Modded storage, including Dank, remains unsupported by owned transfer.
+
+## Inventory actions (0.8.1)
+
+Dank slots share a dummy container. Never group by that container or apply repeated setItemDank writes: auto-sort can rearrange later sources. Preserve ghosts, enforce getMaxStackSizeSensitive and LockedSlot restrictions, and retain native extended-count sync. Creative inventory wrappers use inventory-menu indices, not inventory backing indices.

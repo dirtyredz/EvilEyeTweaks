@@ -18,6 +18,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 // GameTests live in their own source set so they never reach the release jar.
 sourceSets {
     gameTest {
+        if (project.hasProperty("inventoryContractTests")) java.srcDir "src/inventoryGameTest/java"
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
         // Opt-in Curios contract GameTests (-PcuriosContractTests): compiled into the GameTest mod only for that
@@ -74,10 +75,15 @@ repositories {
         url = "https://maven.theillusivec4.top/"
         content { includeGroup "top.theillusivec4.curios" }
     }
+    maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
     mavenCentral()
 }
 
 dependencies {
+    compileOnly("curse.maven:dank-storage-335673:7539725") { transitive = false }
+    if (project.hasProperty("inventoryContractTests")) {
+        runtimeOnly("curse.maven:dank-storage-335673:7539725") { transitive = false }
+    }
     // Optional integration: compiled against, never bundled; reached only behind ModList.isLoaded("curios").
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
     // The GameTest run uses the main runtime classpath, so the opt-in run adds Curios there (never otherwise).

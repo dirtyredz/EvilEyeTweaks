@@ -73,6 +73,7 @@ public final class EvilEyeTweaks {
         if (FMLEnvironment.dist.isClient()) {
             EquipmentClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.client.TransferClientBridge.register(modBus);
+            io.github.dirtyredz.evileyetweaks.integration.client.SortClientBridge.register(modBus);
             modBus.addListener(InterModEnqueueEvent.class, io.github.dirtyredz.evileyetweaks.integration.client.RefillClientBridge::enqueue);
         }
     }

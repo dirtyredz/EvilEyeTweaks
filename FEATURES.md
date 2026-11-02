@@ -226,14 +226,9 @@ Let Me Despawn 1.26.10.2 with the pack's settings (`[despawn]`):
   the server validates the session first.
 - Without Evil Eye Client the menu closes at once; Curios's own screen is unaffected.
 
-## IPN replacement status (unreleased)
 
-Version 0.8.0 enables the bounded transfer/refill subset below. Sorting remains inactive; the pack retains IPN/libIPN for sorting. Dank and other modded-storage adapters remain unfinished.
+## Inventory actions (0.8.1)
 
-## Validated move-all and hand refill (0.8.0 subset)
+Server-authoritative sorting and move-all cover known vanilla storage, with sorting of the player main inventory only. Dank Storage 20 adds both directional transfers and sorting through its inspected bulk seam. All operations preflight the full menu snapshot, token, identity, liveness, cursor, topology, capacities and filters. The server never trusts client stack data. Independent [sorting] and [transfer] enabled switches and transfer.deniedMenus narrow support. Refill remains unchanged.
 
-- Optional transfer-v1 payloads offer single-use snapshots for known vanilla chest/barrel/ender-chest, hopper, dispenser/dropper and shulker menus. Move-all merges first, keeps leftovers in their original slots and touches only storage plus the 27 main inventory slots. Full item/components are conserved. Double chests require two distinct known backing containers. Shulker placement filters are honored.
-- Every attempt checks the current menu object, container id, token, all snapshotted slots, cursor, liveness, stillValid, topology, active slots, pickup/placement rules and capacities before any writes. Unknown menu/slot/backing subclasses are refused; no generic mod callback rollback is promised. Config `[transfer] enabled` and `deniedMenus` (exact ids or namespace:*) can only narrow support.
-- Optional refill-v1 carries client opt-in and GUI suspension. Verified native use queues an intent; post-tick rechecks the empty result, player/level/selection and age, then chooses an exact component match from main storage. Both selected hand and offhand are supported. Nonempty remainders, null-hand crafting, manual drops, death and inactive clients do not refill.
-- Post-tick near-break swaps preserve worn tools. Identical item/components except damage win; fallback tool kinds are pickaxe/axe/shovel/hoe/sword item tags, with tier attack bonus then remaining durability then inventory index. Non-tiered items tie in tier. Loyalty tools never participate. `[refill] enabled` is a server kill switch; clients must opt in through the negotiated bridge.
-- No sort executor or Dank bulk adapter is enabled. The pure sort planner is still staged.
+Refill is negotiated and suspended while a GUI is open. Native consumption refills the selected hand or offhand from the main inventory, matching full components; nonempty remainders and manual drops do not trigger it. Near-break tools prefer identical matches, then the best tagged same-kind spare; the worn tool is retained.

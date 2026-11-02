@@ -41,6 +41,7 @@ public final class TransferClientBridge {
             var player = Minecraft.getInstance().player;
             if (player == null || !ready(player.containerMenu)) return false;
             long request = token;
+            SortClientBridge.consume();
             token = 0;
             PacketDistributor.sendToServer(new TransferRequestPayload(player.containerMenu.containerId, request, toPlayer));
             return true;
@@ -48,6 +49,8 @@ public final class TransferClientBridge {
         InterModComms.sendTo("evileye_client", "transfer_description_v1", () -> describe);
         InterModComms.sendTo("evileye_client", "transfer_request_v1", () -> transfer);
     }
+
+    public static void consume() { token = 0; }
 
     private static boolean ready(AbstractContainerMenu current) {
         var client = Minecraft.getInstance();

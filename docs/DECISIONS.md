@@ -152,3 +152,7 @@ The approved replacement uses server-owned mutation through explicit storage ada
 The no-storage-mod-dependencies rescope does not establish safe commit semantics for every Slot or capability implementation. This release subset accepts exact known vanilla menu, slot and backing classes, including distinct double-chest halves through a read-only accessor. It preflights a complete copied plan before writes; arbitrary handlers and callback rollback are excluded. Default menu exclusions additionally reject virtual/process families. Sorting parity and Dank's bulk seam remain inactive rather than substituting registry-id sorting or repeated Dank slot writes.
 
 Tool-kind matching uses vanilla tool item tags. The Tier API's attack bonus provides the tier ordering (wood/gold tie), then remaining durability and index; unknown non-tiered implementations tie at tier zero. This is explicit, bounded behavior rather than reflection into optional mods.
+
+## Inventory actions (0.8.1)
+
+The IPN cutover uses client-local ordering and authoritative physical-store commits. Keep complex/virtual storage excluded under the round-2 rescope. Dank is the sole optional storage compile dependency, loader-gated and resolved from CurseMaven; no local jar dependency. Kotlin remains a pack dependency for other consumers.

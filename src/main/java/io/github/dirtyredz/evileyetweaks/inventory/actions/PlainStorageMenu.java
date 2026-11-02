@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 /** Conservative physical storage classification. Unknown menu, slot and backing-container subclasses fail closed. */
-public record PlainStorageMenu(List<Slot> storage, List<Slot> main) {
+public record PlainStorageMenu(List<Slot> storage, List<Slot> main) implements StorageAccess {
     private static final Set<Class<?>> BACKINGS = Set.of(SimpleContainer.class, CompoundContainer.class,
             PlayerEnderChestContainer.class, ChestBlockEntity.class, BarrelBlockEntity.class,
             HopperBlockEntity.class, DispenserBlockEntity.class, DropperBlockEntity.class, ShulkerBoxBlockEntity.class);
@@ -35,6 +35,16 @@ public record PlainStorageMenu(List<Slot> storage, List<Slot> main) {
 
     public static PlainStorageMenu classify(ServerPlayer player, List<String> denylist) {
         AbstractContainerMenu menu = player.containerMenu;
+        if (menu == player.inventoryMenu && menu.getClass() == net.minecraft.world.inventory.InventoryMenu.class) {
+            var main = new ArrayList<Slot>();
+            for (int i = 9; i < 36; i++) {
+                Slot slot = menu.getSlot(i);
+                if (slot.getClass() != Slot.class || slot.container != player.getInventory()
+                        || slot.getContainerSlot() != i || !slot.isActive()) return null;
+                main.add(slot);
+            }
+            return MenuDenyPolicy.denied("minecraft:inventory", denylist) ? null : new PlainStorageMenu(List.of(), main);
+        }
         if (menu.getClass() != ChestMenu.class && menu.getClass() != HopperMenu.class
                 && menu.getClass() != DispenserMenu.class && menu.getClass() != ShulkerBoxMenu.class) return null;
         String type = BuiltInRegistries.MENU.getKey(menu.getType()).toString();

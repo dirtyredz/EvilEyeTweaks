@@ -139,18 +139,21 @@ CosmeticArmorSync -> cosmetic_armor payload -> client sink (own: login/respawn/d
 - **Curios** is a `compileOnly` optional dependency (`maven.theillusivec4.top`, 9.5.1+1.21.1); `-PcuriosContractTests`
   adds `src/curiosGameTest/` and puts Curios on that run's runtime classpath.
 
-## Staged inventory planners (not connected)
+## Inventory planners
 
 The IPN foundation accepts immutable facts, not live ItemStacks. A key must include item identity and every component; tool matching uses a second key omitting only damage. An adapter must supply disjoint physical storage identities, pickup/protection eligibility and capacities intersected with placement filters. These facts are not inferred from generic menu slots.
 
-SortPlanner rejects non-permutations, overflow, insufficient capacity and a restricted destination that prevents ordered packing. No partial plan escapes. MoveAllPlanner merges before using empty slots and keeps remainders at their original source indices. Counts use checked long arithmetic. Neither planner commits or claims rollback safety. Server snapshots, sessions, adapter-specific commit semantics and GameTests remain required before activation.
+SortPlanner rejects non-permutations, overflow, insufficient capacity and a restricted destination that prevents ordered packing. No partial plan escapes. MoveAllPlanner merges before using empty slots and keeps remainders at their original source indices. Counts use checked long arithmetic. Neither planner commits or claims rollback safety. The runtime below supplies server snapshots and inspected commit semantics.
 
 ## Inventory runtime subset (0.8.0)
 
-Transfer-v1 and refill-v1 are independently versioned optional payload groups; existing food/equipment protocol remains 2. Transfer descriptors contain only container id and server token. The token identifies the exact menu object, classified storage identities and copied full-menu snapshot. An attempt consumes the token. Planner inputs include slot pickup/placement constraints and item/slot capacities. A second full snapshot/topology check precedes committing known vanilla storage slots, followed by normal dirty/broadcast behavior. No arbitrary storage-mod or item-handler callback transaction is enabled.
+Transfer-v1 and refill-v1 are independently versioned optional payload groups; existing food/equipment protocol remains 2. Transfer descriptors contain only container id and server token. The token identifies the exact menu object, classified storage identities and copied full-menu snapshot. An attempt consumes the token. Planner inputs include slot pickup/placement constraints and item/slot capacities. A second full snapshot/topology check precedes committing known vanilla storage slots, followed by normal dirty/broadcast behavior. No arbitrary storage-mod or item-handler callback transaction is enabled; Dank has its explicit adapter below.
 
 Refill state is transient per ServerPlayer object. Hand-specific destroy/use-finish events queue copied facts only for opted-in, unsuspended players. Post-tick checks age, selection, dimension, inventory menu, cursor and the final empty hand. Close/open/toss/lifecycle events clear pending intents. Near-break swaps run only after native operations and preserve both original ItemStack objects. Supply scanning is skipped unless an empty hand has provenance or a held tool is near breaking. No client classes are loaded on dedicated-server registration.
 
 Open, close and dimension-change events revoke transfer sessions immediately, including menu-object reuse
-between publisher ticks. The staged planner section remains applicable to sorting; move-all and refill
-now have the runtime above.
+between publisher ticks. Sorting shares these snapshot and lifecycle guards.
+
+## Inventory actions (0.8.1)
+
+Sort-v1 sends only target group and a complete source-index permutation (at most 81 indices). MenuTransfers validates it with SortPlanner against server-owned stacks and commits only a complete preflighted result. Vanilla uses inspected Slot/backing classes. Dank uses setItemsDank once then setDirty(false), preserving ghost assignments and auto-sort preference; its existing broadcastChanges/CustomSync path synchronizes oversized counts. Dank snapshots also capture ghost assignments, capacity and auto-sort. Unknown subclasses fail closed.
