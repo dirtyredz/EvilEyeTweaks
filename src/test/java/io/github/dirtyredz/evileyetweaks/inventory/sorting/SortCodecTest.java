@@ -8,8 +8,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 class SortCodecTest {
     RegistryFriendlyByteBuf buffer(){return new RegistryFriendlyByteBuf(Unpooled.buffer(),RegistryAccess.EMPTY);}
-    @Test void requestAndStateRoundTripAt108AndMaximum(){
-        for(int count:new int[]{108,StorageTopology.MAX_STORAGE_INDICES}){
+    @Test void requestAndStateRoundTripThrough108(){
+        assertEquals(108,StorageTopology.MAX_STORAGE_INDICES);
+        for(int count:new int[]{27,45,54,81,108}){
             var indices=IntStream.range(0,count).boxed().toList();var b=buffer();
             try{
                 var request=new SortRequestPayload(7,33L,false,indices);
@@ -21,10 +22,23 @@ class SortCodecTest {
     }
     @Test void bothDirectionsRejectOversizedLists(){
         var b=buffer();try{
-            assertThrows(IllegalArgumentException.class,()->SortRequestPayload.writeIndices(b,IntStream.rangeClosed(0,StorageTopology.MAX_STORAGE_INDICES).boxed().toList()));
-            b.clear();b.writeVarInt(StorageTopology.MAX_STORAGE_INDICES+1);
-            assertThrows(IllegalArgumentException.class,()->SortRequestPayload.readIndices(b));
-            b.clear();b.writeVarInt(-1);assertThrows(IllegalArgumentException.class,()->SortRequestPayload.readIndices(b));
+            var oversized=IntStream.range(0,109).boxed().toList();
+            assertThrows(IllegalArgumentException.class,()->SortRequestPayload.STREAM_CODEC.encode(b,new SortRequestPayload(7,33L,false,oversized)));
+            for(boolean main:new boolean[]{false,true}){
+                b.clear();
+                assertThrows(IllegalArgumentException.class,()->SortStatePayload.STREAM_CODEC.encode(b,
+                    new SortStatePayload(7,33L,main?oversized:java.util.List.of(),main?java.util.List.of():oversized)));
+            }
+            for(int invalid:new int[]{109,-1}){
+                b.clear();b.writeVarInt(7);b.writeLong(33L);b.writeBoolean(false);b.writeVarInt(invalid);
+                assertThrows(IllegalArgumentException.class,()->SortRequestPayload.STREAM_CODEC.decode(b));
+                for(boolean main:new boolean[]{false,true}){
+                    b.clear();b.writeVarInt(7);b.writeLong(33L);
+                    if(!main)b.writeVarInt(0);
+                    b.writeVarInt(invalid);
+                    assertThrows(IllegalArgumentException.class,()->SortStatePayload.STREAM_CODEC.decode(b));
+                }
+            }
         }finally{b.release();}
     }
 }

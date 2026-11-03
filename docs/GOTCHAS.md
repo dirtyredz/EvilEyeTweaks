@@ -93,3 +93,7 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
   names and inherited setItem semantics when updating Iron Chests.
 - The 108 storage-index limit is shared by classifier and request/state codecs. Sorting now negotiates
   version 2, so a 0.9 client never receives a list its 81-index decoder cannot read.
+- Boundary regressions exercise the complete request/state codecs, including both state lists at 109,
+  rather than only their shared helper. PlainStorageGameTests covers 27/45/54/81/108 slots and requires a
+  fresh reopen token to complete a conserving transfer. Its physical-menu fixture is not a live Iron
+  Chests integration run.

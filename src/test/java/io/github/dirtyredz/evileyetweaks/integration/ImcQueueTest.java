@@ -26,6 +26,10 @@ class ImcQueueTest {
         values.put("cosmetic_armor_display_v1",(BiConsumer<Object,Object>)(a,b)->{});
         var supplied=new AtomicInteger();
         queue.add(new InterModComms.IMCMessage("unknown","evileye_tweaks","settings_sink_v1",()->{fail("unknown sender evaluated");return null;}));
+        queue.add(new InterModComms.IMCMessage("evileye_client","evileye_tweaks","settings_provider_v1",()->{fail("client cannot supply server provider");return null;}));
+        queue.add(new InterModComms.IMCMessage("evileye_essentials","evileye_tweaks","equipment_screen_v1",()->{fail("provider cannot supply client factory");return null;}));
+        queue.add(new InterModComms.IMCMessage("evileye_essentials","evileye_tweaks","settings_provider_v1",()->42));
+        queue.add(new InterModComms.IMCMessage("evileye_client","evileye_tweaks","settings_sink_v1",()->42));
         queue.add(new InterModComms.IMCMessage("evileye_client","evileye_tweaks","equipment_screen_v1",()->42));
         values.forEach((method,value)->queue.add(new InterModComms.IMCMessage(method.equals("settings_provider_v1")?"evileye_essentials":"evileye_client","evileye_tweaks",method,()->{supplied.incrementAndGet();return value;})));
         InterModMessages.process(true);assertTrue(queue.isEmpty());assertEquals(values.size(),supplied.get());
@@ -38,8 +42,8 @@ class ImcQueueTest {
         assertNotNull(registry.get("evileye_essentials"));
         assertEquals(1,registry.providers().size());
         InterModMessages.process(true);assertEquals(values.size(),supplied.get());queues.remove("evileye_tweaks");
-        assertTrue(EquipmentOpenPolicy.allowed(read(EquipmentClientBridge.class,"screenFactory"),true,true));
-        assertFalse(EquipmentOpenPolicy.allowed(null,true,true));assertFalse(EquipmentOpenPolicy.allowed(new Object(),true,false));
+        for(boolean factory:new boolean[]{false,true})for(boolean player:new boolean[]{false,true})for(boolean channel:new boolean[]{false,true})
+            assertEquals(factory&&player&&channel,EquipmentOpenPolicy.allowed(factory?read(EquipmentClientBridge.class,"screenFactory"):null,player,channel));
     }
     @Test void exactlyOneLifecycleConsumerIsRegistered() throws Exception {
         try(var paths=java.nio.file.Files.walk(java.nio.file.Path.of("src/main/java"))){

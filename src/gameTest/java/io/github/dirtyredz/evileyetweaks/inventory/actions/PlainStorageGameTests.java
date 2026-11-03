@@ -29,7 +29,7 @@ public final class PlainStorageGameTests {
     }
     @GameTest(template=EMPTY)
     public static void allTiersPublishSortTransferAndReopen(GameTestHelper helper){
-        for(int n:new int[]{45,54,81,108}){
+        for(int n:new int[]{27,45,54,81,108}){
             var player=GameTestFixtures.player(helper,"plain_"+n);var store=new SimpleContainer(n);
             player.containerMenu=new PlainMenu(19,player.getInventory(),store,false);
             store.setItem(0,new ItemStack(Items.STONE,40));store.setItem(n-1,new ItemStack(Items.STONE,30));
@@ -44,12 +44,16 @@ public final class PlainStorageGameTests {
             check(store.isEmpty()&&before.equals(multiset(player.containerMenu)),"transfer out conserves "+n);
             check(!MenuTransfers.execute(player,19,token,true),"stale transfer rejected");
             token=MenuTransfers.describe(player);check(MenuTransfers.execute(player,19,token,false),"to storage "+n);
+            check(!store.isEmpty()&&player.getInventory().isEmpty(),"transfer in reaches storage "+n);
             check(before.equals(multiset(player.containerMenu)),"transfer in conserves "+n);
             token=MenuTransfers.describe(player);var menu=player.containerMenu;
             NeoForge.EVENT_BUS.post(new PlayerContainerEvent.Close(player,menu));
             NeoForge.EVENT_BUS.post(new PlayerContainerEvent.Open(player,menu));
             check(!MenuTransfers.execute(player,19,token,true),"reopen invalidates token");
-            check(MenuTransfers.describe(player)!=0,"reopen publishes new token");
+            long reopened=MenuTransfers.describe(player);
+            check(reopened!=0&&reopened!=token,"reopen publishes new token");
+            check(MenuTransfers.execute(player,19,reopened,true),"reopened token transfers "+n);
+            check(store.isEmpty()&&before.equals(multiset(player.containerMenu)),"reopened transfer conserves "+n);
         }
         helper.succeed();
     }
