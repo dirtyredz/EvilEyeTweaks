@@ -32,7 +32,6 @@ public final class SettingsRegistration {
             own.values().forEach((k,v)->{if(k.startsWith("attributes."))captured.put(k,v);});startup=Map.copyOf(captured);
         }));
         bus.addListener(RegisterPayloadHandlersEvent.class,SettingsNetwork::register);
-        bus.addListener(InterModProcessEvent.class,e->EssentialsSettingsProvider.process(e,REGISTRY));
         bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST,net.neoforged.fml.event.config.ModConfigEvent.Reloading.class,event->{
             if(event.getConfig().getSpec()!=TweaksConfig.SPEC)return;
             var server=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -48,6 +47,9 @@ public final class SettingsRegistration {
             UUID id=e.getEntity().getUUID();assemblies.remove(id);predictions.remove(id);published.remove(id);subscribers.remove(id);
             if(service!=null)service.forget(id);
         });
+    }
+    public static boolean acceptEssentials(Object value){
+        return EssentialsSettingsProvider.accept(value,REGISTRY);
     }
     public static String activation(String path){
         if(path.startsWith("attributes."))return "Needs process restart on server and client; coordinate startup configs";

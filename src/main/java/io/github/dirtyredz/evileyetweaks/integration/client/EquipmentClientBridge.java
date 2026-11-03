@@ -107,7 +107,7 @@ public final class EquipmentClientBridge {
         Minecraft minecraft = Minecraft.getInstance();
         ClientPacketListener connection = minecraft.getConnection();
         LocalPlayer player = minecraft.player;
-        if (screenFactory == null || connection == null || player == null || !connection.hasChannel(EquipmentOpenPayload.TYPE)) {
+        if (!EquipmentOpenPolicy.allowed(screenFactory, player != null, connection != null && connection.hasChannel(EquipmentOpenPayload.TYPE))) {
             return false;
         }
         // The server moves an inventory-cursor stack to the new menu itself; drop the client's stale copy.

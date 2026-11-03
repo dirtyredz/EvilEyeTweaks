@@ -96,3 +96,10 @@ inventory/actions/StorageAccess owns inspected storage capacities and commit sem
 ## Settings service (0.9.0)
 
 `settings/catalog/` owns allowlisted registered specs and schema/value projection; `settings/server/` owns host/op policy, per-config revisions and validated commits; `settings/network/` owns bounded typed chunks on optional settings-1; `settings/SettingsRegistration` owns lifecycle/thread dispatch. `integration/essentials/` accepts the provider; `integration/settings/` owns physical-client IMC and response delivery. `config/RemoteGameplaySettings` holds the connection projection; `EffectiveTweaksSettings` selects it only on the logical client.
+
+## Stable feedback (0.10.0)
+
+`integration/InterModMessages` is the sole incoming lifecycle consumer; settings adapters accept already
+received values. SettingsRegistration retains registry ownership. `inventory/actions/StorageTopology`
+owns pure physical topology and the shared 108-index limit. `integration/ironchests/IronChestsBacking`
+recognizes exact ordinary/trapped physical backing names behind the loader gate; Dirt is excluded.

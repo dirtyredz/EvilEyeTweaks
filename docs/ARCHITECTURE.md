@@ -166,3 +166,17 @@ The separate optional settings-1 protocol leaves pickup/food protocol "2" unchan
 COMMON scope remains installation/server-instance-wide. Each config commits independently, saving once before acknowledging authoritative stored/effective values. Unsolicited catalog changes reach subscribed screens. The wire bounds chunks at 24 KiB, messages at 1 MiB, maps/settings at 4096 entries, lists at 1024 elements and strings at 4096 UTF-8 bytes. Duplicate paths, invalid types, stale sessions and replayed requests fail closed.
 
 Slow-fall threshold, forced-fuel routing, pet owner radius and sweep protection are projected to every compatible client independently of Evil Eye Client. Disconnect clears this state. All four callers select by logical Level side; integrated server code always keeps its own snapshot. Startup attribute mutation remains outside the mirror.
+
+## Stable feedback dispatch and physical storage
+
+InterModMessages consumes the IMC queue once. Client senders own pickup/food/cosmetic sinks,
+`equipment_screen_v1` and `settings_sink_v1`; only Essentials may contribute `settings_provider_v1`.
+Suppliers are evaluated once after sender validation. Physical-client handlers are distribution gated;
+SettingsRegistration supplies the registry-aware provider adapter. EquipmentOpenPolicy requires the
+captured factory, a player and a negotiated channel.
+
+PlainStorageMenu preserves inventory/Shulker/double-chest special cases, but ordinary menu classes are
+classified by physical topology. Exact safe backings remain mandatory; IronChestsBacking recognizes the
+inspected regular/trapped tiers without linking optional types. StorageTopology.MAX_STORAGE_INDICES is
+shared by classification and both codec directions. Inventory sort protocol 2 makes the widened bound an
+explicit negotiation change. Full snapshot, token, carried-stack, validity and commit preflight stay intact.

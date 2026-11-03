@@ -14,13 +14,13 @@ public record SortRequestPayload(int container, long token, boolean main, List<I
     public static final Type<SortRequestPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("evileye_tweaks", "sort_request_v1"));
     public static List<Integer> readIndices(RegistryFriendlyByteBuf buffer) {
         int size = buffer.readVarInt();
-        if (size < 0 || size > 81) throw new IllegalArgumentException("Invalid sort index count");
+        if (size < 0 || size > io.github.dirtyredz.evileyetweaks.inventory.actions.StorageTopology.MAX_STORAGE_INDICES) throw new IllegalArgumentException("Invalid sort index count");
         var result = new ArrayList<Integer>(size);
         for (int i = 0; i < size; i++) result.add(buffer.readVarInt());
         return List.copyOf(result);
     }
     public static void writeIndices(RegistryFriendlyByteBuf buffer, List<Integer> indices) {
-        if (indices.size() > 81) throw new IllegalArgumentException("Invalid sort index count");
+        if (indices.size() > io.github.dirtyredz.evileyetweaks.inventory.actions.StorageTopology.MAX_STORAGE_INDICES) throw new IllegalArgumentException("Invalid sort index count");
         buffer.writeVarInt(indices.size());
         for (int index : indices) buffer.writeVarInt(index);
     }

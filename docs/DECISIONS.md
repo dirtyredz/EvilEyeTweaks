@@ -161,3 +161,11 @@ The IPN cutover uses client-local ordering and authoritative physical-store comm
 ## 2026-11-02 - One settings service, separate protocol
 
 Tweaks owns server editing for both owned COMMON specs; Essentials contributes via JDK/NeoForge IMC. No sibling compile dependency or arbitrary file editing. Keep pickup/food protocol "2" and add optional settings-1. Revisions and whole-patch validation are per config; partial provider outcomes are explicit. COMMON scope remains instance-wide. Prediction uses a small connection projection selected by logical side, never the physical distribution; attributes remain startup-only.
+
+## 2026-11-02 - Stable feedback (0.10.0)
+
+Unify IMC at the existing dispatcher instead of reordering draining listeners. Preserve registry ownership
+and physical-client gating. Admit ordinary menus by topology while retaining exact backing recognition;
+Iron Chests 16.0.7 uses inherited physical item-list mutation, unlike Dank. Bound storage to 108 and bump
+only optional sorting negotiation to version 2 rather than silently widening an old client's decoder.
+No optional compile dependency, instance update or upstream repin is introduced.

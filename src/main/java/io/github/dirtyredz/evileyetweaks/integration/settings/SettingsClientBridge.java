@@ -20,7 +20,6 @@ public final class SettingsClientBridge {
     public static void register(IEventBus bus){
         SettingsNetwork.clientReceiver=SettingsClientBridge::receive;
         bus.addListener(InterModEnqueueEvent.class,SettingsClientBridge::enqueue);
-        bus.addListener(InterModProcessEvent.class,SettingsClientBridge::process);
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class,e->clear());
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class,e->clear());
     }
@@ -36,9 +35,10 @@ public final class SettingsClientBridge {
             InterModComms.sendTo("evileye_client","settings_send_v1",()->(Function<Map<String,Object>,Boolean>)SettingsClientBridge::send);
     }
     @SuppressWarnings("unchecked")
-    private static void process(InterModProcessEvent event){
-        event.getIMCStream().filter(m->m.senderModId().equals("evileye_client")&&m.method().equals("settings_sink_v1"))
-            .forEach(m->{if(m.messageSupplier().get() instanceof Consumer<?> c)sink=(Consumer<Map<String,Object>>)c;});
+    public static boolean accept(Object value){
+        if (!(value instanceof Consumer<?> c)) return false;
+        sink=(Consumer<Map<String,Object>>)c;
+        return true;
     }
     @SuppressWarnings("unchecked")
     private static void receive(Object sourceConnection,SettingsWireFormat.Chunk chunk){

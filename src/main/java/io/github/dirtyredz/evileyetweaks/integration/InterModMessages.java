@@ -23,13 +23,21 @@ public final class InterModMessages {
     }
 
     public static void onProcess(InterModProcessEvent event) {
+        process(FMLEnvironment.dist.isClient());
+    }
+
+    static void process(boolean client) {
         InterModComms.getMessages(EvilEyeTweaks.MOD_ID).forEach(message -> {
+            boolean provider = message.method().equals("settings_provider_v1");
+            if (!message.senderModId().equals(provider ? "evileye_essentials" : "evileye_client")) return;
             Object payload = message.messageSupplier().get();
             Predicate<Object> handler = switch (message.method()) {
+                case "settings_provider_v1" -> io.github.dirtyredz.evileyetweaks.settings.SettingsRegistration::acceptEssentials;
+                case "settings_sink_v1" -> client ? io.github.dirtyredz.evileyetweaks.integration.settings.SettingsClientBridge::accept : null;
                 case ClientSinks.PICKUP_RECEIPTS -> ClientSinks::acceptPickup;
                 case ClientSinks.FOOD_SNAPSHOTS -> ClientSinks::acceptFood;
                 case ClientSinks.COSMETIC_ARMOR_DISPLAY -> ClientSinks::acceptCosmeticArmor;
-                case EquipmentClientBridge.SCREEN_FACTORY -> FMLEnvironment.dist.isClient() ? EquipmentClientBridge::acceptScreenFactory : null;
+                case EquipmentClientBridge.SCREEN_FACTORY -> client ? EquipmentClientBridge::acceptScreenFactory : null;
                 default -> null;
             };
             if (handler == null) {

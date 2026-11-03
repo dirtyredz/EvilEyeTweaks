@@ -83,3 +83,13 @@ COMMON configs are not synchronized by NeoForge. Never use a joining client's lo
 If both a settings save and its rollback fail, the editor rereads and validates the owned config file before publishing reconciled snapshots. If disk state cannot be established, editing becomes read-only and the failure is explicit; it never reports a successful commit.
 
 GameTestServer grants operator level 0 through its ordinary op helper. Permission-level tests must add an explicit level-2 ServerOpListEntry and remove it in teardown; otherwise an apparent successful op still cannot edit settings.
+
+## Stable feedback
+
+- Never add a second incoming IMC listener: FML streams consume messages, including those rejected by a
+  downstream filter. Settings provider/sink messages belong in InterModMessages alongside equipment.
+- Menu shape alone does not prove commit safety. Only inspected exact physical backings may use the plain
+  path. Iron Chests Dirt/custom slots fail closed; Dank remains adapter-only. Recheck exact optional backing
+  names and inherited setItem semantics when updating Iron Chests.
+- The 108 storage-index limit is shared by classifier and request/state codecs. Sorting now negotiates
+  version 2, so a 0.9 client never receives a list its 81-index decoder cannot read.

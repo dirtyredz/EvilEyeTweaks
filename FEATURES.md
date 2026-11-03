@@ -236,3 +236,12 @@ Refill is negotiated and suspended while a GUI is open. Native consumption refil
 ## Settings service (0.9.0)
 
 Evil Eye Client can inspect and edit this COMMON spec and an Essentials provider through the optional settings service. Hosts and level-2 operators may Apply validated changes; other users inspect read-only values. Each provider saves independently with revision conflicts and explicit failure responses. New settings appear automatically. Gameplay decisions generally change on the next event; flat bedrock affects new terrain, leaf scheduling affects new decisions, and attribute limits need coordinated process restarts. Slow-fall and three other client prediction decisions now receive authoritative server values without rewriting local TOML.
+
+## Stable feedback (0.10.0)
+
+Ordinary/trapped Iron Chests copper, iron, gold, diamond, crystal and obsidian tiers support sort and move-all.
+Dirt stays excluded. Any otherwise eligible menu over a recognized physical backing follows the same exact
+slot/player topology checks, up to 108 storage indices. Dank retains its specialized adapter.
+Install Tweaks 0.10 on both sides for sorting: optional inventory_sort protocol 2 prevents old 81-index
+clients from receiving larger lists. Mixed versions do not negotiate sorting. Other protocols are unchanged.
+Equipment screen and settings-provider/sink callbacks now share the single incoming IMC dispatcher.

@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** Conservative physical storage classification. Unknown menu, slot and backing-container subclasses fail closed. */
+/** Conservative physical storage classification. Unknown slot and backing-container subclasses fail closed; menus use physical topology. */
 public record PlainStorageMenu(List<Slot> storage, List<Slot> main) implements StorageAccess {
     private static final Set<Class<?>> BACKINGS = Set.of(SimpleContainer.class, CompoundContainer.class,
             PlayerEnderChestContainer.class, ChestBlockEntity.class, BarrelBlockEntity.class,
@@ -45,14 +45,20 @@ public record PlainStorageMenu(List<Slot> storage, List<Slot> main) implements S
             }
             return MenuDenyPolicy.denied("minecraft:inventory", denylist) ? null : new PlainStorageMenu(List.of(), main);
         }
-        if (menu.getClass() != ChestMenu.class && menu.getClass() != HopperMenu.class
-                && menu.getClass() != DispenserMenu.class && menu.getClass() != ShulkerBoxMenu.class) return null;
-        String type = BuiltInRegistries.MENU.getKey(menu.getType()).toString();
+        String type;
+        try { type = BuiltInRegistries.MENU.getKey(menu.getType()).toString(); }
+        catch (UnsupportedOperationException ex) { return null; }
+        if (type.startsWith("dankstorage:")) return null; // Specialized commit adapter only.
         if (MenuDenyPolicy.denied(type, denylist)) return null;
         int count = menu.slots.size() - 36;
-        if (count < 1 || count > 54) return null;
+        if (count < 1 || count > StorageTopology.MAX_STORAGE_INDICES) return null;
         Container backing = menu.getSlot(0).container;
-        if (!BACKINGS.contains(backing.getClass()) || backing.getContainerSize() != count) return null;
+        if (!BACKINGS.contains(backing.getClass()) && !io.github.dirtyredz.evileyetweaks.integration.ironchests.IronChestsBacking.recognized(
+                net.neoforged.fml.ModList.get().isLoaded("ironchest"), backing.getClass().getName())) return null;
+        var topology = menu.slots.stream().map(slot -> new StorageTopology.Entry(slot.container, slot.getContainerSlot(),
+                slot.getClass() == Slot.class || menu.getClass() == ShulkerBoxMenu.class && slot.container == backing
+                && slot.getClass() == ShulkerBoxSlot.class, slot.isActive())).toList();
+        if (!StorageTopology.accepts(count, backing, backing.getContainerSize(), player.getInventory(), topology)) return null;
         // A compound container can conceal arbitrary mod callbacks; validate both backing halves recursively.
         if (backing instanceof CompoundContainer compound && !plainCompound(compound)) return null;
         var storage = new ArrayList<Slot>();
