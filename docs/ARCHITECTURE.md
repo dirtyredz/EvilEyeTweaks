@@ -180,3 +180,17 @@ classified by physical topology. Exact safe backings remain mandatory; IronChest
 inspected regular/trapped tiers without linking optional types. StorageTopology.MAX_STORAGE_INDICES is
 shared by classification and both codec directions. Inventory sort protocol 2 makes the widened bound an
 explicit negotiation change. Full snapshot, token, carried-stack, validity and commit preflight stay intact.
+
+## Transfer modes (0.11.0)
+
+MATCHING freezes destination item/component keys before planning, then uses the existing merge-first
+and empty-slot passes only for those keys. Membership includes full/protected destination stacks;
+placement and pickup constraints still control actual movement. Player destination means the existing
+27-slot main-inventory group, excluding hotbar, armour and offhand.
+
+The unchanged inventory_transfer version-1 state/request contract remains registered. A separate
+optional inventory_transfer_v2 version-2 request adds the mode; its enum wire values are ALL=0 and
+MATCHING=1. The client bridge checks hasChannel before sending. The version-1 request always executes
+ALL. IMC transfer_request_v2 is Function<CompoundTag, Boolean> with ToPlayer and Matching booleans.
+Both senders consume the same transfer/sort snapshot token. Storage classification, preflight, deny
+policy, conservation, Dank bulk commits and Iron Chests physical backing rules are unchanged.

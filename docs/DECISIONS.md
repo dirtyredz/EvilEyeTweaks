@@ -169,3 +169,11 @@ and physical-client gating. Admit ordinary menus by topology while retaining exa
 Iron Chests 16.0.7 uses inherited physical item-list mutation, unlike Dank. Bound storage to 108 and bump
 only optional sorting negotiation to version 2 rather than silently widening an old client's decoder.
 No optional compile dependency, instance update or upstream repin is introduced.
+
+## 2026-11-03 - Matching by default, explicit ALL, compatible requests
+
+Owner rule: plain Client click moves only types already present in the destination; Shift-click moves
+all. Freeze full item/component identities before planning and reuse merge-first placement, including
+empty slots for matching overflow. Preserve the v1 ALL request and state; add a separately negotiated
+v2 request rather than breaking old clients by replacing their channel version. No adapter changes,
+client-predicted moves, hotbar expansion or sorting protocol changes are needed.

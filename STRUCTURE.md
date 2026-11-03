@@ -103,3 +103,9 @@ inventory/actions/StorageAccess owns inspected storage capacities and commit sem
 received values. SettingsRegistration retains registry ownership. `inventory/actions/StorageTopology`
 owns pure physical topology and the shared 108-index limit. `integration/ironchests/IronChestsBacking`
 recognizes exact ordinary/trapped physical backing names behind the loader gate; Dirt is excluded.
+
+## Matching transfers (0.11.0)
+
+- `inventory/transfer/TransferMode` selects ALL or MATCHING in MoveAllPlanner and MenuTransfers.
+- `TransferRequestV2Payload` carries the mode on the additional optional version-2 channel; the v1 request/state remain compatible.
+- Planner and codec JUnit tests plus MenuTransfersGameTests cover both modes and directions.

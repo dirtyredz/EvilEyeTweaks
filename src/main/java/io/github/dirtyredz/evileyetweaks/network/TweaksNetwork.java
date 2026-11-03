@@ -31,6 +31,11 @@ public final class TweaksNetwork {
         transfers.playToServer(io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload.TYPE,
                 io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload.STREAM_CODEC,
                 io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload::handle);
+        // Keep v1 registered unchanged for old clients. v2 is an additional negotiated capability.
+        event.registrar("inventory_transfer_v2").versioned("2").optional().playToServer(
+                io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestV2Payload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestV2Payload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestV2Payload::handle);
         PayloadRegistrar sorting = event.registrar("inventory_sort").versioned("2").optional();
         sorting.playToClient(io.github.dirtyredz.evileyetweaks.inventory.sorting.SortStatePayload.TYPE,
                 io.github.dirtyredz.evileyetweaks.inventory.sorting.SortStatePayload.STREAM_CODEC,

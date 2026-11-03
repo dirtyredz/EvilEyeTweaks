@@ -1,6 +1,8 @@
 package io.github.dirtyredz.evileyetweaks.integration.client;
 
 import io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestPayload;
+import io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferRequestV2Payload;
+import io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferMode;
 import io.github.dirtyredz.evileyetweaks.inventory.transfer.TransferStatePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
@@ -46,6 +48,20 @@ public final class TransferClientBridge {
             PacketDistributor.sendToServer(new TransferRequestPayload(player.containerMenu.containerId, request, toPlayer));
             return true;
         };
+        Function<CompoundTag, Boolean> transferV2 = action -> {
+            var client = Minecraft.getInstance();
+            if (client.player == null || !ready(client.player.containerMenu) || client.getConnection() == null
+                    || !client.getConnection().hasChannel(TransferRequestV2Payload.TYPE)
+                    || !action.contains("ToPlayer", net.minecraft.nbt.Tag.TAG_BYTE)
+                    || !action.contains("Matching", net.minecraft.nbt.Tag.TAG_BYTE)) return false;
+            long request = token;
+            SortClientBridge.consume();
+            token = 0;
+            PacketDistributor.sendToServer(new TransferRequestV2Payload(client.player.containerMenu.containerId,
+                    request, action.getBoolean("ToPlayer"), action.getBoolean("Matching") ? TransferMode.MATCHING : TransferMode.ALL));
+            return true;
+        };
+        InterModComms.sendTo("evileye_client", "transfer_request_v2", () -> transferV2);
         InterModComms.sendTo("evileye_client", "transfer_description_v1", () -> describe);
         InterModComms.sendTo("evileye_client", "transfer_request_v1", () -> transfer);
     }

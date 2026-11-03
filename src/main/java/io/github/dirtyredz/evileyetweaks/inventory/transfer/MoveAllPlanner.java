@@ -16,14 +16,23 @@ public final class MoveAllPlanner {
     }
 
     public static <K> Result<K> plan(List<Slot<K>> sources, List<Slot<K>> destinations) {
+        return plan(sources, destinations, TransferMode.ALL);
+    }
+
+    public static <K> Result<K> plan(List<Slot<K>> sources, List<Slot<K>> destinations, TransferMode mode) {
+        java.util.Objects.requireNonNull(mode);
         var all = new ArrayList<>(sources);
         all.addAll(destinations);
         InventoryPlan.validateDistinct(all);
         var from = new ArrayList<>(sources.stream().map(Slot::stack).toList());
         var to = new ArrayList<>(destinations.stream().map(Slot::stack).toList());
+        // Membership is frozen before any transfer; incoming stacks cannot authorize later types.
+        var present = new java.util.HashSet<K>();
+        for (var slot : destinations) if (!slot.stack().isEmpty()) present.add(slot.stack().key());
         for (int s = 0; s < sources.size(); s++) {
             Stack<K> source = from.get(s);
-            if (!sources.get(s).movable() || source.isEmpty()) continue;
+            if (!sources.get(s).movable() || source.isEmpty()
+                    || mode == TransferMode.MATCHING && !present.contains(source.key())) continue;
             long remaining = source.count();
             // Existing compatible stacks first, even when an earlier empty slot has room.
             for (int pass = 0; pass < 2; pass++) {

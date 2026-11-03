@@ -34,6 +34,35 @@ public final class MenuTransfersGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void matchingAndAllConserveBothDirections(GameTestHelper helper) {
+        for (boolean toPlayer : new boolean[]{false, true}) {
+            for (var mode : TransferMode.values()) {
+                var f = open(helper, "modes_" + toPlayer + "_" + mode);
+                var from = toPlayer ? f.chest() : f.player().getInventory();
+                var to = toPlayer ? f.player().getInventory() : f.chest();
+                int source = toPlayer ? 0 : 9, target = toPlayer ? 9 : 0;
+                var named = new ItemStack(Items.STONE, 5);
+                named.set(DataComponents.CUSTOM_NAME, Component.literal("Separate"));
+                from.setItem(source, new ItemStack(Items.STONE, 12));
+                from.setItem(source + 1, new ItemStack(Items.DIAMOND, 7));
+                from.setItem(source + 2, named);
+                to.setItem(target + 1, new ItemStack(Items.STONE, 60));
+                var before = GameTestFixtures.multiset(f.menu());
+                long token = MenuTransfers.describe(f.player());
+                check(MenuTransfers.execute(f.player(), 12, token, toPlayer, mode), "mode request committed");
+                check(from.getItem(source).isEmpty(), "matching stone moved");
+                check(to.getItem(target + 1).getCount() == 64, "existing stack topped up first");
+                check(to.getItem(target).getCount() == 8, "matching overflow uses empty slot");
+                check(from.getItem(source + 1).isEmpty() == (mode == TransferMode.ALL), "unmatched item moves only in ALL");
+                check(from.getItem(source + 2).isEmpty() == (mode == TransferMode.ALL), "different components move only in ALL");
+                check(GameTestFixtures.multiset(f.menu()).equals(before), "every item and component conserved");
+                check(!MenuTransfers.execute(f.player(), 12, token, toPlayer, mode), "mode request replay rejected");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void bothDirectionsConserveFullComponentsAndNeverTouchHotbar(GameTestHelper helper) {
         var f = open(helper, "directions");
         var named = new ItemStack(Items.STONE, 63);

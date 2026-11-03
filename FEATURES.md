@@ -245,3 +245,10 @@ slot/player topology checks, up to 108 storage indices. Dank retains its special
 Install Tweaks 0.10 on both sides for sorting: optional inventory_sort protocol 2 prevents old 81-index
 clients from receiving larger lists. Mixed versions do not negotiate sorting. Other protocols are unchanged.
 Equipment screen and settings-provider/sink callbacks now share the single incoming IMC dispatcher.
+
+## Matching transfers (0.11.0)
+
+With Client 0.9.0, either move button uses matching item+component stacks on click and ALL on
+Shift-click. Matching tops up compatible stacks before putting matching overflow into empty slots;
+an empty destination moves nothing. Both directions use storage and the 27-slot main inventory.
+Older Client requests retain ALL. All existing eligibility, denylist, token and storage safeguards apply.

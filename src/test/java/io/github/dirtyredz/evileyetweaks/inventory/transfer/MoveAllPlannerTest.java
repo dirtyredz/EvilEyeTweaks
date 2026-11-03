@@ -17,6 +17,36 @@ class MoveAllPlannerTest {
         return new Slot<>(i, count == 0 ? Stack.empty() : new Stack<>(key, count), movable, Map.of("a", capacity, "b", capacity));
     }
 
+    @Test void matchingUsesOriginalDestinationKeysInBothDirections() {
+        for (boolean reverse : new boolean[]{false, true}) {
+            int source = reverse ? 0 : 9, target = reverse ? 9 : 0;
+            var result = MoveAllPlanner.plan(List.of(slot(source, "a", 12, true, 64), slot(source + 1, "b", 7, true, 64)),
+                    List.of(slot(target, null, 0, true, 64), slot(target + 1, "a", 60, true, 64), slot(target + 2, null, 0, true, 64)), TransferMode.MATCHING);
+            assertEquals(List.of(Stack.empty(), new Stack<>("b", 7)), result.sources());
+            assertEquals(List.of(new Stack<>("a", 8), new Stack<>("a", 64), Stack.empty()), result.destinations());
+        }
+    }
+
+    @Test void matchingEmptyAndFullDestinationsLeaveSources() {
+        var source = List.of(slot(9, "a", 12, true, 64));
+        for (var target : List.of(slot(0, null, 0, true, 64), slot(0, "a", 64, true, 64))) {
+            assertEquals(List.of(new Stack<>("a", 12)), MoveAllPlanner.plan(source, List.of(target), TransferMode.MATCHING).sources());
+        }
+        var result = MoveAllPlanner.plan(source, List.of(slot(0, "a", 60, true, 64)), TransferMode.MATCHING);
+        assertEquals(8, result.sources().getFirst().count());
+        assertEquals(64, result.destinations().getFirst().count());
+    }
+
+    @Test void matchingDistinguishesComponentsOfSameItem() {
+        record Key(String item, String components) { }
+        var plain = new Key("stone", "");
+        var named = new Key("stone", "custom_name=Separate");
+        var capacity = Map.of(plain, 64L, named, 64L);
+        var source = List.of(new Slot<>(9, new Stack<>(named, 5), true, capacity));
+        var target = List.of(new Slot<>(0, new Stack<>(plain, 1), true, capacity), new Slot<Key>(1, Stack.empty(), true, capacity));
+        assertEquals(List.of(new Stack<>(named, 5)), MoveAllPlanner.plan(source, target, TransferMode.MATCHING).sources());
+    }
+
     @Test void mergesBeforeEmptySlotsAndLeavesRemaindersAtSource() {
         var source = List.of(slot(9, "a", 80, true, 64));
         var destination = List.of(slot(0, null, 0, true, 16), slot(1, "a", 60, true, 64));
@@ -55,16 +85,18 @@ class MoveAllPlannerTest {
                 var slot = slot(i, random.nextBoolean() ? "a" : "b", random.nextInt(100000), random.nextBoolean(), 100000);
                 (i < 27 ? left : right).add(slot);
             }
-            verify(left, right);
-            verify(right, left);
+            for (var mode : TransferMode.values()) {
+                verify(left, right, mode);
+                verify(right, left, mode);
+            }
         }
     }
 
-    private static void verify(List<Slot<String>> sources, List<Slot<String>> destinations) {
+    private static void verify(List<Slot<String>> sources, List<Slot<String>> destinations, TransferMode mode) {
         var before = new HashMap<String, Long>();
         sources.forEach(s -> add(before, s.stack()));
         destinations.forEach(s -> add(before, s.stack()));
-        var result = MoveAllPlanner.plan(sources, destinations);
+        var result = MoveAllPlanner.plan(sources, destinations, mode);
         var after = new HashMap<String, Long>();
         result.sources().forEach(s -> add(after, s));
         result.destinations().forEach(s -> add(after, s));

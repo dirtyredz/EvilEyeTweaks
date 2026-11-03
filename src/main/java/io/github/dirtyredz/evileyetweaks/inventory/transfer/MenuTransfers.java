@@ -90,6 +90,11 @@ public final class MenuTransfers {
 
     /** No supplied items or counts. A token authorizes exactly one attempt against its full server snapshot. */
     public static boolean execute(ServerPlayer player, int container, long token, boolean toPlayer) {
+        return execute(player, container, token, toPlayer, TransferMode.ALL);
+    }
+
+    public static boolean execute(ServerPlayer player, int container, long token, boolean toPlayer, TransferMode mode) {
+        java.util.Objects.requireNonNull(mode);
         Session session = SESSIONS.get(player);
         if (session == null || token == 0 || session.token() != token) return false;
         SESSIONS.remove(player);
@@ -101,7 +106,7 @@ public final class MenuTransfers {
         for (Slot slot : session.menu().slots) {
             if (!slot.getItem().isEmpty()) prototypes.put(InventoryStackKey.of(slot.getItem(), false), slot.getItem().copy());
         }
-        var plan = MoveAllPlanner.plan(facts(player, session.access(), from, prototypes), facts(player, session.access(), to, prototypes));
+        var plan = MoveAllPlanner.plan(facts(player, session.access(), from, prototypes), facts(player, session.access(), to, prototypes), mode);
         List<Slot> slots = new ArrayList<>(from);
         slots.addAll(to);
         List<InventoryPlan.Stack<InventoryStackKey>> planned = new ArrayList<>(plan.sources());

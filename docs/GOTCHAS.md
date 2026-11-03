@@ -97,3 +97,7 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
   rather than only their shared helper. PlainStorageGameTests covers 27/45/54/81/108 slots and requires a
   fresh reopen token to complete a conserving transfer. Its physical-menu fixture is not a live Iron
   Chests integration run.
+
+- **Do not replace the v1 transfer registration when changing modes.** Keeping it alongside the optional
+  v2 request lets old clients retain ALL. Do not append a mode byte to a v1 packet. Matching uses the
+  original destination keys, including components; an empty destination accepts nothing in MATCHING.
