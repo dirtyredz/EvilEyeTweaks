@@ -19,46 +19,38 @@ import java.util.function.Function;
 
 /** Client-only versioned bridge. Descriptor is bound to the local menu object and consumed before sending. */
 public final class TransferClientBridge {
-    private static AbstractContainerMenu menu;
-    private static long token;
-    private static Object connection;
+    private static final SnapshotTicket TICKET = new SnapshotTicket(TransferRequestPayload.TYPE);
 
     private TransferClientBridge() { }
 
     public static void register(IEventBus bus) {
         bus.addListener(InterModEnqueueEvent.class, TransferClientBridge::enqueue);
-        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> { menu = null; token = 0; connection = null; });
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> SnapshotTicket.clearAll());
     }
 
     private static void enqueue(InterModEnqueueEvent event) {
         if (!ModList.get().isLoaded("evileye_client")) return;
         Function<AbstractContainerMenu, CompoundTag> describe = current -> {
-            if (!ready(current)) return null;
+            if (!TICKET.ready(current)) return null;
             CompoundTag tag = new CompoundTag();
             tag.putInt("Container", current.containerId);
-            tag.putLong("Token", token);
+            tag.putLong("Token", TICKET.token());
             return tag;
         };
         Function<Boolean, Boolean> transfer = toPlayer -> {
             var player = Minecraft.getInstance().player;
-            if (player == null || !ready(player.containerMenu)) return false;
-            long request = token;
-            SortClientBridge.consume();
-            token = 0;
-            PacketDistributor.sendToServer(new TransferRequestPayload(player.containerMenu.containerId, request, toPlayer));
+            if (player == null || !TICKET.ready(player.containerMenu)) return false;
+            PacketDistributor.sendToServer(new TransferRequestPayload(player.containerMenu.containerId, TICKET.take(), toPlayer));
             return true;
         };
         Function<CompoundTag, Boolean> transferV2 = action -> {
             var client = Minecraft.getInstance();
-            if (client.player == null || !ready(client.player.containerMenu) || client.getConnection() == null
+            if (client.player == null || !TICKET.ready(client.player.containerMenu) || client.getConnection() == null
                     || !client.getConnection().hasChannel(TransferRequestV2Payload.TYPE)
                     || !action.contains("ToPlayer", net.minecraft.nbt.Tag.TAG_BYTE)
                     || !action.contains("Matching", net.minecraft.nbt.Tag.TAG_BYTE)) return false;
-            long request = token;
-            SortClientBridge.consume();
-            token = 0;
             PacketDistributor.sendToServer(new TransferRequestV2Payload(client.player.containerMenu.containerId,
-                    request, action.getBoolean("ToPlayer"), action.getBoolean("Matching") ? TransferMode.MATCHING : TransferMode.ALL));
+                    TICKET.take(), action.getBoolean("ToPlayer"), action.getBoolean("Matching") ? TransferMode.MATCHING : TransferMode.ALL));
             return true;
         };
         InterModComms.sendTo("evileye_client", "transfer_request_v2", () -> transferV2);
@@ -66,22 +58,8 @@ public final class TransferClientBridge {
         InterModComms.sendTo("evileye_client", "transfer_request_v1", () -> transfer);
     }
 
-    public static void consume() { token = 0; }
-
-    private static boolean ready(AbstractContainerMenu current) {
-        var client = Minecraft.getInstance();
-        return current == menu && token != 0 && connection == client.getConnection()
-                && client.getConnection() != null && client.getConnection().hasChannel(TransferRequestPayload.TYPE);
-    }
-
     public static void accept(TransferStatePayload payload) {
-        var client = Minecraft.getInstance();
-        menu = null;
-        token = 0;
-        connection = client.getConnection();
-        if (client.player != null && client.player.containerMenu.containerId == payload.container()) {
-            menu = client.player.containerMenu;
-            token = payload.token();
-        }
+        var player = Minecraft.getInstance().player;
+        TICKET.accept(player == null ? null : player.containerMenu, payload.container(), payload.token());
     }
 }

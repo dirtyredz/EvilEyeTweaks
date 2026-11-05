@@ -6,6 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record TransferRequestPayload(int container, long token, boolean toPlayer) implements CustomPacketPayload {
@@ -18,7 +19,7 @@ public record TransferRequestPayload(int container, long token, boolean toPlayer
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 MenuTransfers.execute(player, payload.container(), payload.token(), payload.toPlayer());
-                MenuTransfers.publish(player);
+                SnapshotSessions.publish(player);
             }
         });
     }

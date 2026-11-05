@@ -2,7 +2,7 @@ package io.github.dirtyredz.evileyetweaks.inventory.sorting;
 
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.GameTestFixtures;
-import io.github.dirtyredz.evileyetweaks.inventory.transfer.MenuTransfers;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.SimpleContainer;
@@ -30,19 +30,19 @@ public final class MenuSortingGameTests {
         var before = multiset(player.containerMenu);
         var order = new ArrayList<>(IntStream.range(0,27).boxed().toList());
         java.util.Collections.swap(order, 0, 1);
-        long token = MenuTransfers.describe(player);
-        check(MenuTransfers.sort(player, 15, token, false, order), "valid source permutation committed");
+        long token = SnapshotSessions.describe(player);
+        check(MenuSorting.sort(player, 15, token, false, order), "valid source permutation committed");
         check(chest.getItem(0).is(Items.DIAMOND) && chest.getItem(1).getCount() == 64 && chest.getItem(2).getCount() == 6, "row-major merge and pack");
         check(before.equals(multiset(player.containerMenu)), "independent complete multiset conserved");
-        check(!MenuTransfers.sort(player, 15, token, false, order), "replay rejected");
-        token = MenuTransfers.describe(player);
+        check(!MenuSorting.sort(player, 15, token, false, order), "replay rejected");
+        token = SnapshotSessions.describe(player);
         order.set(1, order.get(0));
-        check(!MenuTransfers.sort(player, 15, token, false, order), "duplicate indices rejected atomically");
+        check(!MenuSorting.sort(player, 15, token, false, order), "duplicate indices rejected atomically");
         check(before.equals(multiset(player.containerMenu)), "invalid order unchanged");
-        token = MenuTransfers.describe(player);
+        token = SnapshotSessions.describe(player);
         chest.getItem(0).shrink(1);
         var changed = multiset(player.containerMenu);
-        check(!MenuTransfers.sort(player, 15, token, false, IntStream.range(0,27).boxed().toList()), "stale content rejected");
+        check(!MenuSorting.sort(player, 15, token, false, IntStream.range(0,27).boxed().toList()), "stale content rejected");
         check(changed.equals(multiset(player.containerMenu)), "stale attempt untouched");
         helper.succeed();
     }
@@ -61,7 +61,7 @@ public final class MenuSortingGameTests {
         var before = multiset(player.containerMenu);
         var order = new ArrayList<>(IntStream.range(9,36).boxed().toList());
         java.util.Collections.swap(order,0,1);
-        check(MenuTransfers.sort(player, 0, MenuTransfers.describe(player), true, order), "player main sortable");
+        check(MenuSorting.sort(player, 0, SnapshotSessions.describe(player), true, order), "player main sortable");
         check(player.getInventory().getItem(9).is(Items.DIAMOND) && player.getInventory().getItem(10).getCount() == 35, "player packed");
         for (int i=0;i<fixed.size();i++) if (i<9 || i>=36)
             check(ItemStack.matches(fixed.get(i), player.inventoryMenu.getSlot(i).getItem()), "non-main slot fixed: " + i);

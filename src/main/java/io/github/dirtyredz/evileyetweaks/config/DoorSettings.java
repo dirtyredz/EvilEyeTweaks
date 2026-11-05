@@ -1,5 +1,9 @@
 package io.github.dirtyredz.evileyetweaks.config;
 
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -40,5 +44,54 @@ public record DoorSettings(boolean doors, boolean fenceGates, boolean trapdoors,
 
     public DoorSettings withBlacklist(Set<String> ids) {
         return new DoorSettings(doors, fenceGates, trapdoors, recursive, radius, ids);
+    }
+
+    /** The {@code [doors]} section of the common config. */
+    static final class Spec {
+        private final ModConfigSpec.BooleanValue doors;
+        private final ModConfigSpec.BooleanValue fenceGates;
+        private final ModConfigSpec.BooleanValue trapdoors;
+        private final ModConfigSpec.BooleanValue recursive;
+        private final ModConfigSpec.IntValue radius;
+        private final ModConfigSpec.ConfigValue<List<? extends String>> blacklist;
+
+        Spec(ModConfigSpec.Builder builder) {
+            DoorSettings d = DEFAULT;
+            builder.push("doors");
+            doors = builder
+                    .comment("Opening or closing a door also opens or closes matching doors beside it.")
+                    .translation("evileye_tweaks.configuration.enableDoors")
+                    .define("enableDoors", d.doors());
+            fenceGates = builder
+                    .comment("Fence gates of the same kind open together (only gates parallel or opposite to the one used change).")
+                    .translation("evileye_tweaks.configuration.enableFenceGates")
+                    .define("enableFenceGates", d.fenceGates());
+            trapdoors = builder
+                    .comment("Trapdoors of the same kind open together.")
+                    .translation("evileye_tweaks.configuration.enableTrapdoors")
+                    .define("enableTrapdoors", d.trapdoors());
+            recursive = builder
+                    .comment("Follow chains of touching matching blocks instead of only the direct neighbours.")
+                    .translation("evileye_tweaks.configuration.enableRecursiveOpening")
+                    .define("enableRecursiveOpening", d.recursive());
+            radius = builder
+                    .comment("Chained blocks must be closer than this many blocks to the one used.")
+                    .translation("evileye_tweaks.configuration.recursiveOpeningMaxBlocksDistance")
+                    .defineInRange("recursiveOpeningMaxBlocksDistance", d.radius(), MIN_RADIUS, MAX_RADIUS);
+            blacklist = builder
+                    .comment("Block ids (namespace:path) that never sync.")
+                    .translation("evileye_tweaks.configuration.doorBlockBlacklist")
+                    .defineListAllowEmpty("doorBlockBlacklist", List.of(), () -> "minecraft:oak_door",
+                            value -> value instanceof String s && s.contains(":"));
+            builder.pop();
+        }
+
+        DoorSettings read() {
+            Set<String> ids = new HashSet<>();
+            for (String id : blacklist.get()) {
+                ids.add(id.strip());
+            }
+            return new DoorSettings(doors.get(), fenceGates.get(), trapdoors.get(), recursive.get(), radius.get(), ids);
+        }
     }
 }

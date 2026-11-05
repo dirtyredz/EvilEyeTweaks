@@ -67,7 +67,9 @@ public final class EvilEyeTweaks {
 
         // Equipment panel: owned cosmetic armour and the combined equipment menu (screen supplied by Evil Eye Client).
         EquipmentMenus.register(modBus);
+        io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions.register();
         io.github.dirtyredz.evileyetweaks.inventory.transfer.MenuTransfers.register();
+        io.github.dirtyredz.evileyetweaks.inventory.sorting.MenuSorting.register();
         io.github.dirtyredz.evileyetweaks.inventory.refill.AutoRefill.register();
         CosmeticArmorLifecycle.register();
         modBus.addListener(InterModEnqueueEvent.class, CosmeticArmorImportBridge::enqueue);

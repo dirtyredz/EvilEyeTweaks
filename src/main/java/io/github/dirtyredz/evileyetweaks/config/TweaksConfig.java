@@ -3,44 +3,19 @@ package io.github.dirtyredz.evileyetweaks.config;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 /**
  * Registers the common configuration ({@code evileye_tweaks-common.toml}) and publishes immutable
- * settings snapshots. Feature code reads the snapshots, never the spec.
+ * settings snapshots. Each settings record defines and reads its own section; this class only composes
+ * the specs, in file order, and reloads them. Feature code reads the snapshots, never the spec.
  */
 public final class TweaksConfig {
     public static final ModConfigSpec SPEC;
-    private static final ModConfigSpec.BooleanValue AUTO_REFILL;
-    private static volatile boolean autoRefill = true;
-    private static final ModConfigSpec.BooleanValue TRANSFERS;
-    private static final ModConfigSpec.BooleanValue SORTING;
-    private static volatile boolean sorting = true;
-    public static boolean sorting() { return sorting; }
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> DENIED_MENUS;
-    private static volatile boolean transfers = true;
-    private static volatile List<String> deniedMenus = io.github.dirtyredz.evileyetweaks.inventory.actions.MenuDenyPolicy.DEFAULT;
-    public static boolean transfers() { return transfers; }
-    public static List<String> deniedMenus() { return deniedMenus; }
-    public static boolean autoRefill() { return autoRefill; }
 
-    private static final ModConfigSpec.BooleanValue FORCE_FUEL_ROUTING;
-    private static final ModConfigSpec.BooleanValue ENABLE_DOORS;
-    private static final ModConfigSpec.BooleanValue ENABLE_FENCE_GATES;
-    private static final ModConfigSpec.BooleanValue ENABLE_TRAPDOORS;
-    private static final ModConfigSpec.BooleanValue ENABLE_RECURSIVE;
-    private static final ModConfigSpec.IntValue RADIUS;
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> BLACKLIST;
-    private static final ModConfigSpec.BooleanValue BACKPACK_RECEIPTS;
-    private static final ModConfigSpec.BooleanValue SYNC_FOOD_SNAPSHOTS;
-
-    private static volatile FurnaceSettings furnace = FurnaceSettings.DEFAULT;
-    private static volatile DoorSettings doors = DoorSettings.DEFAULT;
-    private static volatile PickupSettings pickup = PickupSettings.DEFAULT;
-    private static volatile FoodSettings food = FoodSettings.DEFAULT;
-
+    private static final InventoryActionSettings.Spec INVENTORY_ACTIONS;
+    private static final FurnaceSettings.Spec FURNACE;
+    private static final DoorSettings.Spec DOORS;
+    private static final PickupSettings.Spec PICKUP;
+    private static final FoodSettings.Spec FOOD;
     private static final AttributeSettings.Spec ATTRIBUTES;
     private static final BedrockSettings.Spec BEDROCK;
     private static final TimeSettings.Spec TIME;
@@ -51,6 +26,11 @@ public final class TweaksConfig {
     private static final MovementSettings.Spec MOVEMENT;
     private static final CosmeticArmorSettings.Spec COSMETIC_ARMOR;
 
+    private static volatile InventoryActionSettings inventoryActions = InventoryActionSettings.DEFAULT;
+    private static volatile FurnaceSettings furnace = FurnaceSettings.DEFAULT;
+    private static volatile DoorSettings doors = DoorSettings.DEFAULT;
+    private static volatile PickupSettings pickup = PickupSettings.DEFAULT;
+    private static volatile FoodSettings food = FoodSettings.DEFAULT;
     private static volatile AttributeSettings attributes = AttributeSettings.DEFAULT;
     private static volatile BedrockSettings bedrock = BedrockSettings.DEFAULT;
     private static volatile TimeSettings time = TimeSettings.DEFAULT;
@@ -63,72 +43,12 @@ public final class TweaksConfig {
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        builder.push("sorting");
-        SORTING = builder.define("enabled", true);
-        builder.pop();
-        builder.push("transfer");
-        TRANSFERS = builder.define("enabled", true);
-        DENIED_MENUS = builder.defineListAllowEmpty("deniedMenus", deniedMenus, () -> "example:menu",
-                value -> value instanceof String text && text.contains(":"));
-        builder.pop();
-        builder.push("refill");
-        AUTO_REFILL = builder.comment("Allow negotiated clients to opt into hand refill and near-break tool swaps.").define("enabled", true);
-        builder.pop();
-        builder.push("furnace");
-        FORCE_FUEL_ROUTING = builder
-                .comment("Shift-clicking an item in the fuelgoeshere:forced_fuels tag (coal and charcoal by default)",
-                        "sends it to the fuel slot even when it could be smelted, as long as the fuel slot is empty",
-                        "or holds the same item with room left.")
-                .translation("evileye_tweaks.configuration.forceFuelRouting")
-                .define("forceFuelRouting", FurnaceSettings.DEFAULT.forceFuelRouting());
-        builder.pop();
-
-        builder.push("doors");
-        DoorSettings d = DoorSettings.DEFAULT;
-        ENABLE_DOORS = builder
-                .comment("Opening or closing a door also opens or closes matching doors beside it.")
-                .translation("evileye_tweaks.configuration.enableDoors")
-                .define("enableDoors", d.doors());
-        ENABLE_FENCE_GATES = builder
-                .comment("Fence gates of the same kind open together (only gates parallel or opposite to the one used change).")
-                .translation("evileye_tweaks.configuration.enableFenceGates")
-                .define("enableFenceGates", d.fenceGates());
-        ENABLE_TRAPDOORS = builder
-                .comment("Trapdoors of the same kind open together.")
-                .translation("evileye_tweaks.configuration.enableTrapdoors")
-                .define("enableTrapdoors", d.trapdoors());
-        ENABLE_RECURSIVE = builder
-                .comment("Follow chains of touching matching blocks instead of only the direct neighbours.")
-                .translation("evileye_tweaks.configuration.enableRecursiveOpening")
-                .define("enableRecursiveOpening", d.recursive());
-        RADIUS = builder
-                .comment("Chained blocks must be closer than this many blocks to the one used.")
-                .translation("evileye_tweaks.configuration.recursiveOpeningMaxBlocksDistance")
-                .defineInRange("recursiveOpeningMaxBlocksDistance", d.radius(), DoorSettings.MIN_RADIUS, DoorSettings.MAX_RADIUS);
-        BLACKLIST = builder
-                .comment("Block ids (namespace:path) that never sync.")
-                .translation("evileye_tweaks.configuration.doorBlockBlacklist")
-                .defineListAllowEmpty("doorBlockBlacklist", List.of(), () -> "minecraft:oak_door",
-                        value -> value instanceof String s && s.contains(":"));
-        builder.pop();
-
-        builder.push("pickup");
-        BACKPACK_RECEIPTS = builder
-                .comment("Tell clients with Evil Eye Client about items a backpack or similar mod took from an item",
-                        "entity while it was being picked up, so the pick-up log shows them too.")
-                .translation("evileye_tweaks.configuration.backpackReceipts")
-                .define("backpackReceipts", PickupSettings.DEFAULT.backpackReceipts());
-        builder.pop();
-
-        builder.push("food");
-        SYNC_FOOD_SNAPSHOTS = builder
-                .comment("Send each player's saturation and exhaustion to clients with Evil Eye Client when they change,",
-                        "so food overlays show the real values.")
-                .translation("evileye_tweaks.configuration.syncFoodSnapshots")
-                .define("syncFoodSnapshots", FoodSettings.DEFAULT.syncFoodSnapshots());
-        builder.pop();
-
-        // Wave 4 sections: each settings record defines and reads its own section.
+        // Section order is the order in the generated toml; keep it stable.
+        INVENTORY_ACTIONS = new InventoryActionSettings.Spec(builder);
+        FURNACE = new FurnaceSettings.Spec(builder);
+        DOORS = new DoorSettings.Spec(builder);
+        PICKUP = new PickupSettings.Spec(builder);
+        FOOD = new FoodSettings.Spec(builder);
         ATTRIBUTES = new AttributeSettings.Spec(builder);
         BEDROCK = new BedrockSettings.Spec(builder);
         TIME = new TimeSettings.Spec(builder);
@@ -142,6 +62,10 @@ public final class TweaksConfig {
     }
 
     private TweaksConfig() {
+    }
+
+    public static InventoryActionSettings inventoryActions() {
+        return inventoryActions;
     }
 
     public static FurnaceSettings furnace() {
@@ -258,9 +182,15 @@ public final class TweaksConfig {
         movement = settings;
     }
 
+    /** Replaces the inventory action snapshot; GameTests use this around a batch, then {@link #reload()}. */
+    public static void applyInventoryActions(InventoryActionSettings settings) {
+        inventoryActions = settings;
+    }
+
     /** Rebuilds every snapshot from the loaded spec (defaults until the file has loaded). */
     public static void reload() {
         if (!SPEC.isLoaded()) {
+            inventoryActions = InventoryActionSettings.DEFAULT;
             furnace = FurnaceSettings.DEFAULT;
             doors = DoorSettings.DEFAULT;
             pickup = PickupSettings.DEFAULT;
@@ -276,15 +206,11 @@ public final class TweaksConfig {
             cosmeticArmor = CosmeticArmorSettings.DEFAULT;
             return;
         }
-        furnace = new FurnaceSettings(FORCE_FUEL_ROUTING.get());
-        Set<String> blacklist = new HashSet<>();
-        for (String id : BLACKLIST.get()) {
-            blacklist.add(id.strip());
-        }
-        doors = new DoorSettings(ENABLE_DOORS.get(), ENABLE_FENCE_GATES.get(), ENABLE_TRAPDOORS.get(),
-                ENABLE_RECURSIVE.get(), RADIUS.get(), blacklist);
-        pickup = new PickupSettings(BACKPACK_RECEIPTS.get());
-        food = new FoodSettings(SYNC_FOOD_SNAPSHOTS.get());
+        inventoryActions = INVENTORY_ACTIONS.read();
+        furnace = FURNACE.read();
+        doors = DOORS.read();
+        pickup = PICKUP.read();
+        food = FOOD.read();
         attributes = ATTRIBUTES.read();
         bedrock = BEDROCK.read();
         time = TIME.read();
@@ -294,10 +220,6 @@ public final class TweaksConfig {
         trees = TREES.read();
         movement = MOVEMENT.read();
         cosmeticArmor = COSMETIC_ARMOR.read();
-        autoRefill = AUTO_REFILL.get();
-        sorting = SORTING.get();
-        transfers = TRANSFERS.get();
-        deniedMenus = List.copyOf(DENIED_MENUS.get());
     }
 
     public static void onConfigEvent(ModConfigEvent event) {

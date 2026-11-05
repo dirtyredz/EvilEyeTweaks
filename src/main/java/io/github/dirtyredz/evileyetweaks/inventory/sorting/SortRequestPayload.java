@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import io.github.dirtyredz.evileyetweaks.inventory.transfer.MenuTransfers;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -31,8 +31,8 @@ public record SortRequestPayload(int container, long token, boolean main, List<I
     public static void handle(SortRequestPayload value, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                MenuTransfers.sort(player, value.container(), value.token(), value.main(), value.order());
-                MenuTransfers.publish(player);
+                MenuSorting.sort(player, value.container(), value.token(), value.main(), value.order());
+                SnapshotSessions.publish(player);
             }
         });
     }

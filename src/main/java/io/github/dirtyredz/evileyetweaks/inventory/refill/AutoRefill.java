@@ -75,7 +75,7 @@ public final class AutoRefill {
     }
 
     private static boolean eligible(ServerPlayer player, State state) {
-        return state != null && state.enabled && !state.suspended && TweaksConfig.autoRefill()
+        return state != null && state.enabled && !state.suspended && TweaksConfig.inventoryActions().autoRefill()
                 && player.isAlive() && !player.isSpectator() && !player.isCreative()
                 && player.containerMenu == player.inventoryMenu && player.inventoryMenu.getCarried().isEmpty();
     }
