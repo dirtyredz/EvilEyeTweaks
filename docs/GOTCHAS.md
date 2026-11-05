@@ -52,8 +52,11 @@
   skips them. Re-check the signature after a Curios bump (contract GameTests: `-PcuriosContractTests`).
 - **Topology changes invalidate the session.** The menu fingerprints each handler (identity, stack identities, slot
   count, cosmetic and visible flags) at opening and compares before every click and broadcast; `resetSlots` (called by
-  Curios) also invalidates. An invalid session refuses clicks and closes through `stillValid`. Do not renumber slots
-  under an open screen.
+  Curios) invalidates only when that comparison actually differs (`EquipmentSessionState`). An invalid session refuses
+  clicks and closes through `stillValid`; the server then reopens a fresh panel next tick (`EquipmentMenus
+  .reopenAfterLayoutChange`, carrying the cursor, 10-tick flap guard, chat message only if that fails). Do not
+  renumber slots under an open screen. Slot-granting curios (EnderChests pouch/bag: +1 slot of the type they are
+  worn in) change the layout on every equip and unequip by design.
 - **A NeoForge client without Tweaks cannot join** a server running 0.7+: the menu type is in the registry, which is
   synced. Optional payloads do not help here. The pack ships Tweaks on both sides.
 - **Cosmetic sync skips fake players.** `CosmeticArmorSync` ignores `FakePlayer`s (no connection); do not rely on a

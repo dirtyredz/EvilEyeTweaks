@@ -220,7 +220,9 @@ Let Me Despawn 1.26.10.2 with the pack's settings (`[despawn]`):
 - Shift-click: from inventory/hotbar to the matching empty armour slot, an empty offhand, functional curio slots,
   then between inventory and hotbar; never into cosmetic slots; from any other slot to the inventory.
 - A change of the curio topology (slots added or removed, handler replaced, visibility changed) closes the open
-  panel safely; reopen it.
+  panel safely and, since 0.11.1, opens a fresh one over the new layout next tick with the cursor stack carried over
+  (e.g. an EnderChests pouch worn in a belt slot grants one extra slot, so taking it out is a real change). A
+  Curios "slots reset" with an unchanged layout leaves the panel alone.
 - Visibility: the client can set the skin mask and the render flag of curio slots (where Curios allows toggling);
   the server validates the session first.
 - Without Evil Eye Client the menu closes at once; Curios's own screen is unaffected.

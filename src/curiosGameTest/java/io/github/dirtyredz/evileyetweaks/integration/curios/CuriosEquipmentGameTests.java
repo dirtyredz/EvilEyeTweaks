@@ -10,6 +10,8 @@ import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.CurioSlotId;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentVisibilityPayload;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ClickType;
@@ -22,6 +24,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.event.CurioCanUnequipEvent;
+import top.theillusivec4.curios.api.type.ICuriosMenu;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.common.inventory.CurioSlot;
 
@@ -178,6 +181,41 @@ public final class CuriosEquipmentGameTests {
         } finally {
             charm.shrink(1);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void equipAndUnequipWithUnchangedLayoutKeepsTheSession(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "stable");
+        EquipmentMenu menu = open(player);
+        int charm = index(menu, "eetest_charm", 0, false);
+        menu.getSlot(charm).set(new ItemStack(Items.GOLD_NUGGET));
+        ((ICuriosMenu) menu).resetSlots();
+        check(menu.stillValid(player), "reset after equipping, layout unchanged");
+        menu.getSlot(charm).set(ItemStack.EMPTY);
+        ((ICuriosMenu) menu).resetSlots();
+        check(menu.stillValid(player) && !menu.invalidated(), "reset after taking the item out, layout unchanged");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void slotModifierRemovalInvalidatesAndReplacementCoversTheNewLayout(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "modifier");
+        ICurioStacksHandler charm = handler(player, "eetest_charm");
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(EvilEyeTweaks.MOD_ID, "pouch_like");
+        charm.addTransientModifier(new AttributeModifier(id, 1, AttributeModifier.Operation.ADD_VALUE));
+        charm.update();
+        int grown = charm.getSlots();
+        EquipmentMenu menu = open(player);
+        check(menu.stillValid(player), "opened over the grown layout");
+        charm.removeModifier(id);
+        charm.update();
+        check(charm.getSlots() == grown - 1, "the modifier really removed a slot: " + charm.getSlots());
+        ((ICuriosMenu) menu).resetSlots();
+        check(menu.invalidated() && !menu.stillValid(player), "a real slot-count change invalidates");
+        EquipmentMenuData data = new EquipmentMenuData(EquipmentMenuData.PROTOCOL, 100, CuriosEquipmentIntegration.topology(player));
+        check(data.curios().stream().filter(c -> c.identifier().equals("eetest_charm")).count() == grown - 1,
+                "a replacement panel opens over the new layout");
         helper.succeed();
     }
 

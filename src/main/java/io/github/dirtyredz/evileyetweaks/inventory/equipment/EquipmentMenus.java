@@ -22,7 +22,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Registers the {@code evileye_tweaks:equipment} menu type and opens it. Opening is validated on the server: the
@@ -34,6 +37,9 @@ public final class EquipmentMenus {
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, EvilEyeTweaks.MOD_ID);
     public static final DeferredHolder<MenuType<?>, MenuType<EquipmentMenu>> TYPE =
             MENUS.register("equipment", () -> IMenuTypeExtension.create(EquipmentMenus::fromNetwork));
+
+    private static final long REOPEN_COOLDOWN_TICKS = 10;
+    private static final Map<UUID, Long> LAST_REOPEN = new HashMap<>();
 
     private EquipmentMenus() {
     }
@@ -57,6 +63,32 @@ public final class EquipmentMenus {
 
     /** Opens the menu for {@code player}; false when the request is refused. */
     public static boolean open(ServerPlayer player) {
+        return open(player, null);
+    }
+
+    /**
+     * The panel went stale because the curio layout changed (a worn item granted or lost slots). Next tick, once the
+     * stale menu has finished closing, opens a fresh panel over the new layout carrying {@code carried}; when that is
+     * refused, or layout changes keep arriving every few ticks, tells the player to reopen it by hand.
+     */
+    public static void reopenAfterLayoutChange(ServerPlayer player, ItemStack carried) {
+        player.server.execute(() -> {
+            long now = player.server.getTickCount();
+            Long last = LAST_REOPEN.put(player.getUUID(), now);
+            boolean flapping = last != null && now - last < REOPEN_COOLDOWN_TICKS;
+            boolean reopened = !flapping && player.isAlive() && player.containerMenu == player.inventoryMenu
+                    && open(player, carried);
+            if (!reopened) {
+                if (!carried.isEmpty()) {
+                    player.getInventory().placeItemBackInInventory(carried);
+                }
+                player.displayClientMessage(Component.translatable("evileye_tweaks.equipment.changed"), false);
+            }
+        });
+    }
+
+    /** {@code carriedOverride} null: take the inventory cursor; otherwise that stack rides to the new menu. */
+    private static boolean open(ServerPlayer player, ItemStack carriedOverride) {
         if (!player.isAlive() || player.isSpectator()) {
             return false;
         }
@@ -69,8 +101,9 @@ public final class EquipmentMenus {
         }
         EquipmentMenuData data = new EquipmentMenuData(EquipmentMenuData.PROTOCOL, player.getRandom().nextInt(), curios);
         CosmeticArmorInventory cosmetic = CosmeticArmorInventory.of(player);
-        ItemStack carried = player.containerMenu == player.inventoryMenu ? player.inventoryMenu.getCarried() : ItemStack.EMPTY;
-        if (!carried.isEmpty()) {
+        ItemStack carried = carriedOverride != null ? carriedOverride
+                : player.containerMenu == player.inventoryMenu ? player.inventoryMenu.getCarried() : ItemStack.EMPTY;
+        if (carriedOverride == null && !carried.isEmpty()) {
             player.inventoryMenu.setCarried(ItemStack.EMPTY);
         }
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> create(id, inventory, data, cosmetic, cosmetic.readable()),

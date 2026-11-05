@@ -16,9 +16,10 @@ import java.util.List;
 
 /**
  * The equipment menu with both live curio layers. Implements {@link ICuriosMenu} so Curios's own slot-change
- * handling reaches it: {@link #resetSlots()} invalidates the session (the server then closes it through the normal
- * lifecycle, returning cursor and crafting items) instead of renumbering slots under an open screen. The server also
- * compares the handler topology before every click and broadcast.
+ * handling reaches it: {@link #resetSlots()} invalidates the session only when the handler topology really differs
+ * from the opening (the server then closes it through the normal lifecycle, returning crafting items, and opens a
+ * fresh panel) instead of renumbering slots under an open screen. The server also compares the handler topology
+ * before every click and broadcast.
  */
 public final class CuriosEquipmentMenu extends EquipmentMenu implements ICuriosMenu {
     private List<CuriosEquipmentSlots.Shape> openedWith;
@@ -46,7 +47,7 @@ public final class CuriosEquipmentMenu extends EquipmentMenu implements ICuriosM
 
     @Override
     public void resetSlots() {
-        invalidate();
+        slotsReset();
     }
 
     @Override

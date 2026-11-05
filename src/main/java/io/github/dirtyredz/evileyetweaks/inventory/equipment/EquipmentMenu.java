@@ -9,6 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -39,7 +40,7 @@ public class EquipmentMenu extends AbstractContainerMenu {
     private final EquipmentMenuData data;
     private final EquipmentCrafting crafting;
     private final Container cosmetic;
-    private boolean invalidated;
+    private final EquipmentSessionState session = new EquipmentSessionState();
 
     /**
      * @param cosmetic         the cosmetic armour container: the player's {@link CosmeticArmorInventory} on the
@@ -123,11 +124,19 @@ public class EquipmentMenu extends AbstractContainerMenu {
 
     /** Marks this session stale; the server closes it through the normal {@code stillValid} path on its next tick. */
     public void invalidate() {
-        invalidated = true;
+        session.invalidate();
+    }
+
+    /**
+     * An upstream "slots reset" notification (Curios): invalidates only when the topology really differs from the
+     * opening. Resets that leave the layout unchanged keep the session valid.
+     */
+    protected void slotsReset() {
+        session.resetNotified(!serverSide() || topologyCurrent());
     }
 
     public boolean invalidated() {
-        return invalidated;
+        return session.stale();
     }
 
     private boolean serverSide() {
@@ -135,19 +144,19 @@ public class EquipmentMenu extends AbstractContainerMenu {
     }
 
     private boolean current() {
-        if (invalidated) {
-            return false;
-        }
-        if (serverSide() && !topologyCurrent()) {
-            invalidated = true;
-            return false;
-        }
-        return true;
+        return session.check(!serverSide() || topologyCurrent());
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return player == this.player && player.isAlive() && current();
+        if (player != this.player || !player.isAlive()) {
+            return false;
+        }
+        if (current()) {
+            return true;
+        }
+        session.refusedStale();
+        return false;
     }
 
     @Override
@@ -183,11 +192,20 @@ public class EquipmentMenu extends AbstractContainerMenu {
 
     @Override
     public void removed(Player player) {
+        boolean replace = serverSide() && session.closedByServerAsStale() && player instanceof ServerPlayer && player.isAlive();
+        ItemStack carried = ItemStack.EMPTY;
+        if (replace) {
+            // The cursor stack moves to the replacement panel instead of dropping into the inventory.
+            carried = getCarried();
+            setCarried(ItemStack.EMPTY);
+        }
         super.removed(player);
         crafting.result.clearContent();
         if (serverSide()) {
             clearContainer(player, crafting.grid);
-            if (invalidated) {
+            if (replace) {
+                EquipmentMenus.reopenAfterLayoutChange((ServerPlayer) player, carried);
+            } else if (session.stale()) {
                 player.displayClientMessage(Component.translatable("evileye_tweaks.equipment.changed"), false);
             }
         }
