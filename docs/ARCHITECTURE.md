@@ -3,8 +3,10 @@
 ## Shape
 
 One mod, independent feature packages. Each feature owns a pure policy, a thin adapter to the game,
-and its own mixin package and mixin config. Nothing is shared between features except the config
-snapshot holder; there is no central tick handler.
+and its own mixin package and mixin config. Features share only the config snapshot holder and, for the inventory
+actions, `inventory/actions` (planner facts, storage classification and the snapshot session store, which knows no
+feature: transfer and sort each register a publisher with it and never call each other). There is no central tick
+handler.
 
 ## Side and data boundaries
 
@@ -18,9 +20,11 @@ snapshot holder; there is no central tick handler.
   NeoForge itself saves the day-time rate in level.dat. Removing the mod drops the entity keys (a clump then loads
   as one vanilla orb of its total, which vanilla saves as a short) and leaves the last day rate set.
 - One command: `/treefelling toggle` (any player; toggles a player tag).
-- Five optional payloads, registered `optional()` under protocol "2" and sent only to connections that negotiated them:
-  server-to-client `pickup_receipt` and `food_snapshot` (0.3.0) and `cosmetic_armor` (0.7.0); client-to-server
-  `equipment_open` and `equipment_visibility` (0.7.0). Vanilla clients connect normally. The exception is the menu
+- Optional payloads, each group registered `optional()` and sent only to connections that negotiated it. Protocol "2"
+  (`TweaksNetwork.PROTOCOL_VERSION`): server-to-client `pickup_receipt` and `food_snapshot` (0.3.0) and `cosmetic_armor`
+  (0.7.0); client-to-server `equipment_open` and `equipment_visibility` (0.7.0). Separately versioned groups: `inventory_transfer`
+  v1 (state, request), `inventory_transfer_v2` v2 (mode request), `inventory_sort` v2 (state, request), `inventory_refill`
+  v1 (preferences) and `settings-1` (below). Vanilla clients connect normally. The exception is the menu
   registry entry: a NeoForge client without Tweaks 0.7+ can no longer join a server running it (registry sync); the
   pack ships Tweaks on both sides.
 - Settings are read from immutable snapshots (`TweaksConfig.furnace()` / `doors()`), rebuilt on
@@ -151,12 +155,12 @@ Transfer-v1 and refill-v1 are independently versioned optional payload groups; e
 
 Refill state is transient per ServerPlayer object. Hand-specific destroy/use-finish events queue copied facts only for opted-in, unsuspended players. Post-tick checks age, selection, dimension, inventory menu, cursor and the final empty hand. Close/open/toss/lifecycle events clear pending intents. Near-break swaps run only after native operations and preserve both original ItemStack objects. Supply scanning is skipped unless an empty hand has provenance or a held tool is near breaking. No client classes are loaded on dedicated-server registration.
 
-Open, close and dimension-change events revoke transfer sessions immediately, including menu-object reuse
+Open, close and dimension-change events revoke snapshot sessions (`SnapshotSessions`) immediately, including menu-object reuse
 between publisher ticks. Sorting shares these snapshot and lifecycle guards.
 
 ## Inventory actions (0.8.1)
 
-Sort-v1 sends only target group and a complete source-index permutation (at most 81 indices). MenuTransfers validates it with SortPlanner against server-owned stacks and commits only a complete preflighted result. Vanilla uses inspected Slot/backing classes. Dank uses setItemsDank once then setDirty(false), preserving ghost assignments and auto-sort preference; its existing broadcastChanges/CustomSync path synchronizes oversized counts. Dank snapshots also capture ghost assignments, capacity and auto-sort. Unknown subclasses fail closed.
+Sort-v1 sends only target group and a complete source-index permutation (at most 108 indices, `StorageTopology.MAX_STORAGE_INDICES`). `MenuSorting` claims a snapshot session and validates it with SortPlanner against server-owned stacks and commits only a complete preflighted result. Vanilla uses inspected Slot/backing classes. Dank uses setItemsDank once then setDirty(false), preserving ghost assignments and auto-sort preference; its existing broadcastChanges/CustomSync path synchronizes oversized counts. Dank snapshots also capture ghost assignments, capacity and auto-sort. Unknown subclasses fail closed.
 
 
 ## Settings service and prediction

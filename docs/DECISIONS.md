@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-05 - Transfer v1 and v2 are separate optional channels; one snapshot session serves transfer and sort
+
+**Decision.** `inventory_transfer` (version 1: state and the ALL-only request) stays registered unchanged; matching
+transfers (0.11.0) arrive as an additional optional `inventory_transfer_v2` (version 2) request carrying the mode
+(ALL=0, MATCHING=1). Sort is its own `inventory_sort` group. Server side, all three are driven by one neutral
+`inventory/actions/SnapshotSessions` store (token, lifecycle revocation, consume-once `claim`, publisher registry);
+transfer and sort register publishers and claim sessions, and the client holds the single server token in
+`SnapshotTicket`. **Why:** a newer server must keep old clients' v1 contract working, and negotiating v2 by channel
+presence needs no protocol bump; one session type keeps the security-critical claim/validate preamble in one place
+instead of two copies. **Rejected:** widening the v1 payload with a mode (breaks old clients and the unchanged-v1
+contract); leaving sort inside `MenuTransfers`
+(transfer and sort imported each other).
+
 ## 2026-11-02 - Slow Falling threshold by wrapping vanilla's own checks (0.6.1)
 
 **Decision.** A mixin on `LivingEntity` wraps the two `hasEffect(SLOW_FALLING)` calls: in `aiStep` (vanilla resets
