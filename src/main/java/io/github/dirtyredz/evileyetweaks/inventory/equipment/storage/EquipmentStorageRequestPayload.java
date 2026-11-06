@@ -2,6 +2,7 @@ package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
 
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.netty.handler.codec.DecoderException;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -57,12 +58,12 @@ public record EquipmentStorageRequestPayload(int containerId, Target target) imp
         }
     }
 
-    void write(RegistryFriendlyByteBuf buf) {
+    void write(FriendlyByteBuf buf) {
         buf.writeVarInt(containerId);
         buf.writeByte(target.ordinal());
     }
 
-    static EquipmentStorageRequestPayload read(RegistryFriendlyByteBuf buf) {
+    static EquipmentStorageRequestPayload read(FriendlyByteBuf buf) {
         int containerId = buf.readVarInt();
         if (containerId < 0) {
             throw new DecoderException("Negative container id " + containerId);

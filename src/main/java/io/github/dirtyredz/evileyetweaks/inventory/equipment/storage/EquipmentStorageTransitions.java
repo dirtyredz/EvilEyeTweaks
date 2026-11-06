@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.function.BooleanSupplier;
@@ -43,9 +44,7 @@ public final class EquipmentStorageTransitions {
                 reject(player, target, "evileye_tweaks.equipment_storage.missing." + target.token());
                 return false;
             }
-            ItemStack carried = EquipmentMenuHandoff.takeCarried(player);
-            opened = opening.getAsBoolean();
-            EquipmentMenuHandoff.deliver(player, carried, opened);
+            opened = switchTo(player, opening);
         }
         if (!opened) {
             if (player.containerMenu == player.inventoryMenu) {
@@ -54,6 +53,14 @@ public final class EquipmentStorageTransitions {
             }
             reject(player, target, "evileye_tweaks.equipment_storage.refused");
         }
+        return opened;
+    }
+
+    /** Runs a pre-validated storage opening, moving the cursor from the open menu to the new one exactly once. */
+    static boolean switchTo(ServerPlayer player, BooleanSupplier opening) {
+        ItemStack carried = EquipmentMenuHandoff.takeCarried(player);
+        boolean opened = opening.getAsBoolean();
+        EquipmentMenuHandoff.deliver(player, carried, opened);
         return opened;
     }
 
@@ -71,7 +78,7 @@ public final class EquipmentStorageTransitions {
         if (reason != null) {
             player.displayClientMessage(Component.translatable(reason), true);
         }
-        if (player.connection != null && player.connection.hasChannel(EquipmentStorageStatePayload.TYPE)) {
+        if (!(player instanceof FakePlayer) && player.connection != null && player.connection.hasChannel(EquipmentStorageStatePayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, new EquipmentStorageStatePayload(target));
         }
     }
