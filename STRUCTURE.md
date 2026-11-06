@@ -13,7 +13,7 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/furnace/mixin/` — furnace mixin package; nothing else may live here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/cosmeticarmor/` — owned cosmetic armour (0.7.0): persistent-data schema, live per-player container, slot rule, death/clone lifecycle, optional sync payload, import of a migrated document
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/equipment/` — the equipment menu (0.7.0): registration and open validation, menu, index layout and transfer policy (pure), 2x2 crafting, armour slot rule, open and visibility payloads
-- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/equipment/storage/` — embedded storage tabs (in progress): the `equipment_storage` menu type and its opening header; names no storage-mod type
+- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/equipment/storage/` — embedded storage tabs (0.12.0): the `equipment_storage` menu type and opening header, `StorageSource` (location-bound), `EnderStorageMenu`, `SourceLockedSlot`, pure `StorageTransferPolicy` and `StorageSelectionPolicy`, `EquipmentStorageTransitions` and the optional `equipment_storage` v1 request/state payloads; names no storage-mod type
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/actions/` — shared inventory-action core: immutable planner facts, stack identity, storage classification and topology, deny policy, and the per-player snapshot session store (`SnapshotSession`, `SnapshotSessions`) that transfer and sort both claim from; depends on no feature
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/actions/mixin/` — the double-chest backing accessor; nothing else may live here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/sorting/` — sort planner, `MenuSorting` (claim and commit), sort-v1 request/state payloads
@@ -34,10 +34,11 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/settings/server/` — host/op policy, per-config revisions and commits (`SettingsService`), per-connection state (`SettingsConnections`), request reassembly (`SettingsRequests`) and the tick publisher (`SettingsPublisher`)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/network/` — payload registration only (`TweaksNetwork`); payload types live with their feature
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/` — inter-mod message router and client sinks (`InterModMessages`, `ClientSinks`); each other-mod or client-mod seam lives in one of the six subfolders
-- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/client/` — client-only bridges to Evil Eye Client: equipment, transfer, sort and refill callbacks, and the shared `SnapshotTicket` holder
+- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/client/` — client-only bridges to Evil Eye Client: equipment, equipment storage (`EquipmentStorageClientBridge`), transfer, sort and refill callbacks, and the shared `SnapshotTicket` holder
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/curios/` — loader-gated Curios equipment menu and real `CurioSlot` placement; `CuriosEquipmentIntegration` names no Curios type
-- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/storage/` — loader gate for storage-mod adapters (`StorageIntegrations`)
-- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/storage/sophisticated/` — Sophisticated Backpacks discovery and `EmbeddedBackpackMenu` (its own `BackpackContainer` under the panel menu type); every Sophisticated type stays here
+- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/storage/` — loader gate for storage-mod adapters (`StorageIntegrations`: availability, opening, `nestable`)
+- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/storage/sophisticated/` — Sophisticated Backpacks discovery (`BackpackStorageAdapter`), `EmbeddedBackpackMenu` (native `BackpackContainer` under the storage menu type) and `BackpackSettingsReturn` (settings round trip); every Sophisticated type stays here
+- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/storage/enderchests/` — EnderChests Pouch and Bag source resolution and backing (`EnderStorageAdapter`); every EnderChests/ShetiPhian type stays here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/dank/` — loader-gated Dank Storage bulk-storage access
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/essentials/` — accepts the Evil Eye Essentials settings provider
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/ironchests/` — loader-gated Iron Chests physical backing recognition
@@ -85,6 +86,10 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 | Sorting | `inventory/sorting/MenuSorting`, `SortRequestPayload`, `SortStatePayload` | Sort-v1 (bounded, at most 108 source indices): claim a session, plan with `SortPlanner`, commit; publishes group indices to negotiated clients |
 | Transfer | `inventory/transfer/MenuTransfers`, `TransferMode`, `TransferRequestPayload` (v1), `TransferRequestV2Payload`, `TransferStatePayload` | Move-all (0.8.0) and matching-only (0.11.0) transfers over a claimed session; v1 request always runs ALL, v2 adds the mode on its own optional channel |
 | Refill | `inventory/refill/AutoRefill`, `RefillStacks`, `RefillPreferencesPayload` | Native provenance, transient per-player state, copied tool facts, post-tick writes, refill-v1 opt-in |
+| Equipment hand-off | `inventory/equipment/EquipmentMenuHandoff` | Moves the cursor of any open menu onto the menu that opened (else back to the inventory); `seamless` providers skip the client-side close so tab switches keep the screen |
+| Storage tabs | `inventory/equipment/storage/*` | `equipment_storage` menu type and opening header, location-bound `StorageSource`, `EnderStorageMenu`, pure transfer/selection policies, fresh-menu transitions and the negotiated v1 request/state payloads |
+| Storage adapters | `integration/storage/StorageIntegrations`, `sophisticated/*`, `enderchests/EnderStorageAdapter` | The only code naming Sophisticated and EnderChests types; resolve the source, build the embedded menu, answer `nestable` |
+| Storage client bridge | `integration/client/EquipmentStorageClientBridge` | Physical-client IMC: storage screen factory, description, request and availability callbacks; refused-target sink in `ClientSinks` |
 | Dank storage | `integration/dank/DankInventoryAccess` | Explicit Dank bulk-storage adapter behind the loader gate (one `setItemsDank`, ghost slots and auto-sort preserved) |
 | Iron Chests | `integration/ironchests/IronChestsBacking` | Exact ordinary/trapped physical backing names behind the loader gate; Dirt excluded |
 | Settings service | `settings/SettingsRegistration` (wiring, registry), `settings/catalog/*`, `settings/server/*`, `settings/network/*`, `config/RemoteGameplaySettings`, `EffectiveTweaksSettings` | Allowlisted registered specs, schema/value projection, host/op policy, per-config revisions, validated commits, per-connection state and publisher, bounded typed chunks on optional settings-1; the connection projection is selected only on the logical client |
@@ -97,8 +102,8 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 `mixin` -> trigger handlers -> `DoorPropagationService` -> classifier / graph / mutation -> `config`.
 `DoorGraphPolicy`, `DoorOperationGuard`, `RedstoneTransitionTracker`, `ForcedFuelPolicy`,
 `PickupReceiptPolicy`, `FoodSnapshot`, `AttributeLimit`, `PetRules`, `OrbValues`, `DespawnRules`, `TreeScan` and
-`DaySpeedPolicy`, `SlowFallPolicy`, `EquipmentSlotLayout` and `EquipmentTransferPolicy` import no world state and are unit-tested directly. Entity and world features depend on
-`config` only; none depends on another feature except that the equipment menu embeds the cosmetic armour container and (behind the Curios gate) `integration/curios` extends the menu. Payload
+`DaySpeedPolicy`, `SlowFallPolicy`, `EquipmentSlotLayout`, `EquipmentTransferPolicy`, `StorageTransferPolicy` and `StorageSelectionPolicy` import no world state and are unit-tested directly. Entity and world features depend on
+`config` only; none depends on another feature except that the equipment menu embeds the cosmetic armour container and (behind the Curios gate) `integration/curios` extends the menu. `inventory/equipment/storage` depends on `integration/storage` only through the `StorageIntegrations` gate. Payload
 handlers -> `integration/ClientSinks` -> sinks registered by client mods (no compile dependency).
 
 `inventory/transfer` and `inventory/sorting` depend on `inventory/actions` (planner facts, storage classification, snapshot
@@ -113,3 +118,4 @@ JUnit planner, codec and settings tests mirror the main packages under `src/test
 `integration/`, `config/`...). Live-menu coverage is in `src/gameTest/.../inventory/` (`transfer/MenuTransfersGameTests`,
 `sorting/MenuSortingGameTests`, `actions/PlainStorageGameTests`, `refill/AutoRefillGameTests`: conservation, stale/replay/alias
 rejection, native food/placement, same-kind swaps), with Dank and Curios contract runs in the opt-in source sets above.
+Storage tabs: unit `StorageTransferPolicyTest`, `StorageSelectionPolicyTest`, `EquipmentStorageRequestPayloadTest`; default GameTests `inventory/equipment/storage/EquipmentStorageMenuGameTests` and `EquipmentStorageTransitionGameTests` (test source, `PanelTestPlayer`); opt-in `-PstorageContractTests`: `EnderStorageContractGameTests`, `BackpackSettingsReturnGameTests`, `EmbeddedBackpackGameTests`.

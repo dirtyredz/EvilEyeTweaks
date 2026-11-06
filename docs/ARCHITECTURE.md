@@ -123,7 +123,8 @@ CosmeticArmorSync -> cosmetic_armor payload -> client sink (own: login/respawn/d
   A stack on the inventory cursor moves server-side to the new menu's cursor. The curio topology is fixed per
   session: before every click and broadcast the menu compares a fingerprint (per handler identity, stack identities,
   slot count, cosmetic and visibility flags); a mismatch, or Curios's own `resetSlots`, invalidates the session, which
-  then refuses clicks and closes through `stillValid`, returning the grid and cursor. Pick-all (double click) only
+  then refuses clicks and closes through `stillValid`, returning the grid and cursor; the server then reopens a fresh
+  equipment menu over the new layout carrying the cursor (`EquipmentMenus.reopenAfterLayoutChange`). Pick-all (double click) only
   scans grid, inventory, hotbar and offhand.
 - **Transfer.** `EquipmentTransferPolicy` (pure): inventory and hotbar shift-click goes to the matching empty armour
   slot, an empty offhand, functional curio slots, then the inventory/hotbar swap; never to cosmetic slots; everything
@@ -142,6 +143,40 @@ CosmeticArmorSync -> cosmetic_armor payload -> client sink (own: login/respawn/d
   imported, and otherwise answers CONFLICT or INVALID.
 - **Curios** is a `compileOnly` optional dependency (`maven.theillusivec4.top`, 9.5.1+1.21.1); `-PcuriosContractTests`
   adds `src/curiosGameTest/` and puts Curios on that run's runtime classpath.
+
+## Embedded storage tabs (0.12.0)
+
+```
+EquipmentStorageRequestPayload(containerId, target) -> EquipmentStorageTransitions
+   target pre-resolved (StorageIntegrations.prepare) -> EquipmentMenuHandoff (cursor) -> seamless open of a FRESH menu
+   refused -> EquipmentStorageStatePayload;  failure after the old menu closed -> closeContainer
+```
+
+- **Fresh-menu transitions.** Equipment, backpack and ender are separate server menus; a switch never mutates a menu.
+  The request must name the open menu's containerId and the open menu must be an `EquipmentMenu` or a storage menu.
+  The target is resolved before anything closes, so refusals leave the old menu intact.
+- **Cursor ownership.** `EquipmentMenuHandoff` takes the cursor of any open menu and installs it on the menu that opened,
+  else `placeItemBackInInventory`; it moves once. `seamless(...)` returns false from
+  `shouldTriggerClientSideContainerClosingOnOpen`, so the client screen is not closed first (no mouse jump).
+  `EquipmentMenus.open` uses the same hand-off.
+- **Source binding.** A `StorageSource` binds location (inventory slot or `curio|<id>|<index>`), item kind, owner/code,
+  backing identity and size; `valid(player)` is re-checked before every click, quick-move and broadcast, and any change
+  invalidates. The source's own inventory slot is a `SourceLockedSlot` (no pick-up, no swap on its hotbar key or
+  offhand 40).
+- **Backpack.** `EmbeddedBackpackMenu` is Sophisticated's own `BackpackContainer` over the real context; only
+  `getType`, `stillValid` and `openSettings` are overridden, so slots, upgrades, sorting and sync stay native.
+  **Settings round trip:** `openSettings` flags the player; when Sophisticated reopens a plain `BackpackContainer` (settings
+  close sends an empty `BackpackOpenPayload`) the next server task replaces it with the embedded menu over the same
+  context, carrying the cursor. Any other menu or logout clears the flag.
+- **Ender.** `EnderStorageMenu` shows `capacity` (1..54) storage slots over the LIVE backing. Pouch = the player's own
+  vanilla ender inventory; Bag = shared `ChestHelper.getChest(level, owner, code)` with accessible size
+  `InventoryInternal.getContainerSize()`. Selection is pouch before bag, worn before inventory, inventory last slot first.
+  Nestable items (backpacks, pouches, bags) cannot enter; existing ones can be taken out.
+- **Negotiation.** Independent optional registrar `equipment_storage` version 1 (equipment-v1 and global protocol "2"
+  unchanged). IMC: the client bridge sends `equipment_storage_screen_v1`, `equipment_storage_description_v1`,
+  `equipment_storage_request_v1` and `equipment_storage_available_v1` (factory registered and channel negotiated);
+  `ClientSinks` gains `equipment_storage_status_v1`. Routed by `InterModMessages`. The menu type is a registry entry:
+  server and client both need Tweaks 0.12.0.
 
 ## Inventory planners
 

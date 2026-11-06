@@ -254,3 +254,19 @@ With Client 0.9.0, either move button uses matching item+component stacks on cli
 Shift-click. Matching tops up compatible stacks before putting matching overflow into empty slots;
 an empty destination moves nothing. Both directions use storage and the 27-slot main inventory.
 Older Client requests retain ALL. All existing eligibility, denylist, token and storage safeguards apply.
+
+## Embedded Backpack and Ender tabs (`inventory/equipment/storage/`, since 0.12.0, server side)
+
+With Evil Eye Client 0.12.0 the equipment panel gains Backpack and Ender tabs (this mod supplies the server menus; the
+screens are Client's). Both sides need 0.12.0 (the menu type is a registry entry).
+- Backpack tab: your first Sophisticated Backpack (worn or in the inventory) opened as Sophisticated's own menu, so
+  upgrades, sorting and sync are native. The settings screen returns to the tab, not to a plain backpack screen.
+- Ender tab: an Ender Pouch (your own ender inventory, only while the EnderChests config `allowEnderPouch` is on) is used
+  first; otherwise an Ender Bag (shared by owner and code; refused when corrupted, or public while `allowPublicBags` is
+  off; transferred bags keep working). Worn (Curios) before inventory. Size is the bag's real accessible size, 1..54.
+- Source lock: the item the tab is open on cannot be picked up, swapped by its hotbar key or offhand, and if it moves,
+  changes or is removed the tab refuses clicks and closes.
+- Nesting rule: backpacks, Ender Pouches and Ender Bags cannot be put into ender storage (existing ones can be taken out).
+- Switching tabs keeps the screen open and the cursor item in hand. Storage menus are not part of bulk sort/move-all.
+- Fallback: without Sophisticated Backpacks or EnderChests (or with an old Client or Tweaks) there are no storage tabs;
+  Client's square launchers open the native screens as before.
