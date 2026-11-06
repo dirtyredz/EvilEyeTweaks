@@ -1,4 +1,4 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment.switching;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;

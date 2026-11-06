@@ -1,7 +1,7 @@
 package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
 
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentMenuHandoff;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenuHandoff;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;

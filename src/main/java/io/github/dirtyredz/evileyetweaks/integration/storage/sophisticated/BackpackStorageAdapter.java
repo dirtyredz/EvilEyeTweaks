@@ -1,6 +1,6 @@
 package io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated;
 
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentMenuHandoff;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenuHandoff;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenus;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageKind;
 import net.minecraft.network.RegistryFriendlyByteBuf;

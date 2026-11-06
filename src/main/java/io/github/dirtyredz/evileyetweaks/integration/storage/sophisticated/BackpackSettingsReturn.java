@@ -1,6 +1,6 @@
 package io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated;
 
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentMenuHandoff;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenuHandoff;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;

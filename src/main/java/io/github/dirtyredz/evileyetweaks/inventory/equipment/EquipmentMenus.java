@@ -2,7 +2,6 @@ package io.github.dirtyredz.evileyetweaks.inventory.equipment;
 
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentMenuData;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentMenuHandoff;
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.integration.curios.CuriosEquipmentIntegration;
 import io.github.dirtyredz.evileyetweaks.inventory.cosmeticarmor.CosmeticArmorInventory;

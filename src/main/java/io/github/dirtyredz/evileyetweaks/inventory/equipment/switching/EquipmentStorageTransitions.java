@@ -2,6 +2,7 @@ package io.github.dirtyredz.evileyetweaks.inventory.equipment.switching;
 
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenuAccess;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageRules;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenuHandoff;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenu;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenus;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.Target;
