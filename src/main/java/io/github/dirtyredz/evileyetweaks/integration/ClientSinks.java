@@ -18,6 +18,8 @@ import java.util.function.Consumer;
  *       (saturation, exhaustion) whenever the server reports a change.</li>
  *   <li>{@code cosmetic_armor_display_v1}: a {@code Supplier} of {@code BiConsumer<UUID, CompoundTag>}; receives a
  *       player's cosmetic armour display document {@code {Removed, SkinMask, Items: [{Slot 0..3 feet..head, ...stack}]}}.</li>
+ *   <li>{@code equipment_storage_status_v1}: a {@code Supplier} of {@code Consumer<String>}; receives the target token
+ *       ({@code equipment}, {@code backpack}, {@code ender}) of a refused panel tab switch.</li>
  * </ul>
  *
  * Sinks run on the client main thread. Without a registered sink the payloads are dropped.
@@ -26,10 +28,12 @@ public final class ClientSinks {
     public static final String PICKUP_RECEIPTS = "pickup_receipts";
     public static final String FOOD_SNAPSHOTS = "food_snapshots";
     public static final String COSMETIC_ARMOR_DISPLAY = "cosmetic_armor_display_v1";
+    public static final String EQUIPMENT_STORAGE_STATUS = "equipment_storage_status_v1";
 
     private static volatile Consumer<ItemStack> pickupSink;
     private static volatile BiConsumer<Float, Float> foodSink;
     private static volatile BiConsumer<UUID, CompoundTag> cosmeticSink;
+    private static volatile Consumer<String> storageStatusSink;
 
     private ClientSinks() {
     }
@@ -79,6 +83,22 @@ public final class ClientSinks {
         BiConsumer<UUID, CompoundTag> sink = cosmeticSink;
         if (sink != null) {
             sink.accept(player, display);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    static boolean acceptStorageStatus(Object sink) {
+        if (sink instanceof Consumer<?> consumer) {
+            storageStatusSink = (Consumer<String>) consumer;
+            return true;
+        }
+        return false;
+    }
+
+    public static void deliverStorageStatus(String target) {
+        Consumer<String> sink = storageStatusSink;
+        if (sink != null) {
+            sink.accept(target);
         }
     }
 }

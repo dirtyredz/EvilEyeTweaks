@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -29,8 +28,8 @@ import java.util.UUID;
 
 /**
  * Registers the {@code evileye_tweaks:equipment} menu type and opens it. Opening is validated on the server: the
- * player must be alive and not a spectator, and the curio topology must fit the menu; an item already on the
- * inventory cursor moves to the new menu's cursor (no stack ever comes from the client).
+ * player must be alive and not a spectator, and the curio topology must fit the menu; an item already on the open
+ * menu's cursor moves to the new menu's cursor (no stack ever comes from the client).
  */
 public final class EquipmentMenus {
     private static final Logger LOGGER = LoggerFactory.getLogger(EvilEyeTweaks.MOD_ID);
@@ -87,7 +86,10 @@ public final class EquipmentMenus {
         });
     }
 
-    /** {@code carriedOverride} null: take the inventory cursor; otherwise that stack rides to the new menu. */
+    /**
+     * {@code carriedOverride} null: take the open menu's cursor (the inventory, or the storage tab being left) through
+     * {@link EquipmentMenuHandoff}; otherwise that stack rides to the new menu. Refusals happen before the cursor moves.
+     */
     private static boolean open(ServerPlayer player, ItemStack carriedOverride) {
         if (!player.isAlive() || player.isSpectator()) {
             return false;
@@ -101,21 +103,12 @@ public final class EquipmentMenus {
         }
         EquipmentMenuData data = new EquipmentMenuData(EquipmentMenuData.PROTOCOL, player.getRandom().nextInt(), curios);
         CosmeticArmorInventory cosmetic = CosmeticArmorInventory.of(player);
-        ItemStack carried = carriedOverride != null ? carriedOverride
-                : player.containerMenu == player.inventoryMenu ? player.inventoryMenu.getCarried() : ItemStack.EMPTY;
-        if (carriedOverride == null && !carried.isEmpty()) {
-            player.inventoryMenu.setCarried(ItemStack.EMPTY);
-        }
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> create(id, inventory, data, cosmetic, cosmetic.readable()),
+        ItemStack carried = carriedOverride != null ? carriedOverride : EquipmentMenuHandoff.takeCarried(player);
+        player.openMenu(EquipmentMenuHandoff.seamless((id, inventory, p) -> create(id, inventory, data, cosmetic, cosmetic.readable()),
                 Component.translatable("evileye_tweaks.equipment.title")), data::write);
-        if (!carried.isEmpty()) {
-            if (player.containerMenu instanceof EquipmentMenu) {
-                player.containerMenu.setCarried(carried);
-            } else {
-                player.getInventory().placeItemBackInInventory(carried);
-            }
-        }
-        return player.containerMenu instanceof EquipmentMenu;
+        boolean opened = player.containerMenu instanceof EquipmentMenu;
+        EquipmentMenuHandoff.deliver(player, carried, opened);
+        return opened;
     }
 
     /** The presentation description of {@code menu}, or {@code null} when it is not an equipment menu. */

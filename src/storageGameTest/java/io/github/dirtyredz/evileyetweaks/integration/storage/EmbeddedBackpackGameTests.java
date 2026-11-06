@@ -64,7 +64,7 @@ public final class EmbeddedBackpackGameTests {
     private static EmbeddedBackpackMenu open(ServerPlayer player, int containerId) {
         BackpackContext.Item context = BackpackStorageAdapter.firstBackpack(player);
         check(context != null, "Sophisticated's provider finds the backpack in the inventory");
-        EmbeddedBackpackMenu menu = new EmbeddedBackpackMenu(containerId, player, context);
+        EmbeddedBackpackMenu menu = new EmbeddedBackpackMenu(containerId, player, context, 7);
         player.containerMenu = menu;
         return menu;
     }
@@ -122,7 +122,7 @@ public final class EmbeddedBackpackGameTests {
         ServerPlayer player = playerWithBackpack(helper, "wire");
         BackpackContext.Item context = BackpackStorageAdapter.firstBackpack(player);
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
-        BackpackStorageAdapter.writeOpeningData(buf, player, context);
+        BackpackStorageAdapter.writeOpeningData(buf, player, context, 7);
         AbstractContainerMenu menu = EquipmentStorageMenus.TYPE.get().create(9, player.getInventory(), buf);
         check(menu instanceof EmbeddedBackpackMenu, "the storage type's factory builds the embedded backpack menu");
         check(menu.getType() == EquipmentStorageMenus.TYPE.get(), "rebuilt menu keeps the panel's type");

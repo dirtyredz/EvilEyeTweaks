@@ -68,6 +68,7 @@ public final class EvilEyeTweaks {
         // Equipment panel: owned cosmetic armour and the combined equipment menu (screen supplied by Evil Eye Client).
         EquipmentMenus.register(modBus);
         io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenus.register(modBus);
+        io.github.dirtyredz.evileyetweaks.integration.storage.StorageIntegrations.register();
         io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions.register();
         io.github.dirtyredz.evileyetweaks.inventory.transfer.MenuTransfers.register();
         io.github.dirtyredz.evileyetweaks.inventory.sorting.MenuSorting.register();
@@ -76,6 +77,7 @@ public final class EvilEyeTweaks {
         modBus.addListener(InterModEnqueueEvent.class, CosmeticArmorImportBridge::enqueue);
         if (FMLEnvironment.dist.isClient()) {
             EquipmentClientBridge.register(modBus);
+            io.github.dirtyredz.evileyetweaks.integration.client.EquipmentStorageClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.settings.SettingsClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.client.TransferClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.client.SortClientBridge.register(modBus);

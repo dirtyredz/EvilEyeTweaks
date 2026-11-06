@@ -1,6 +1,9 @@
 package io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated;
 
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenuAccess;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenus;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageKind;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.p3pp3rf1y.sophisticatedbackpacks.common.gui.BackpackContainer;
@@ -17,9 +20,12 @@ import net.p3pp3rf1y.sophisticatedbackpacks.common.gui.BackpackContext;
  * packets, NeoForge's advanced open payload) and a crash-report detail, so overriding it routes the client to the
  * equipment panel's screen without touching anything else.
  */
-public class EmbeddedBackpackMenu extends BackpackContainer {
-    public EmbeddedBackpackMenu(int containerId, Player player, BackpackContext context) {
+public class EmbeddedBackpackMenu extends BackpackContainer implements EquipmentStorageMenuAccess {
+    private final int session;
+
+    public EmbeddedBackpackMenu(int containerId, Player player, BackpackContext context, int session) {
         super(containerId, player, context);
+        this.session = session;
     }
 
     /**
@@ -35,5 +41,38 @@ public class EmbeddedBackpackMenu extends BackpackContainer {
     @Override
     public MenuType<?> getType() {
         return EquipmentStorageMenus.TYPE.get();
+    }
+
+    /**
+     * Server side the native settings menu replaces this one; when the player leaves it, Sophisticated reopens a
+     * native backpack menu. {@link BackpackSettingsReturn} turns that reopening back into this tab.
+     */
+    @Override
+    public void openSettings() {
+        if (!isClientSide() && player instanceof ServerPlayer server) {
+            BackpackSettingsReturn.expect(server);
+        }
+        super.openSettings();
+    }
+
+    @Override
+    public StorageKind storageKind() {
+        return StorageKind.BACKPACK;
+    }
+
+    @Override
+    public int storageSession() {
+        return session;
+    }
+
+    @Override
+    public int storageCapacity() {
+        return getNumberOfStorageInventorySlots();
+    }
+
+    /** Sophisticated protects the open backpack's own inventory slot natively. */
+    @Override
+    public int lockedMenuSlot() {
+        return -1;
     }
 }
