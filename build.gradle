@@ -27,6 +27,9 @@ sourceSets {
             java.srcDir "src/curiosGameTest/java"
             resources.srcDir "src/curiosGameTest/resources"
         }
+        // Opt-in storage contract GameTests (-PstorageContractTests): Sophisticated Backpacks and Core on the runtime
+        // classpath for that run only. Ordinary GameTests run without either storage mod.
+        if (project.hasProperty("storageContractTests")) java.srcDir "src/storageGameTest/java"
     }
 }
 
@@ -76,6 +79,7 @@ repositories {
         content { includeGroup "top.theillusivec4.curios" }
     }
     maven { url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
     mavenCentral()
 }
 
@@ -89,6 +93,15 @@ dependencies {
     // The GameTest run uses the main runtime classpath, so the opt-in run adds Curios there (never otherwise).
     if (project.hasProperty("curiosContractTests")) {
         runtimeOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}") { transitive = false }
+    }
+
+    // Optional storage integration: typed adapters compile against the exact pinned Sophisticated jars (hosted on
+    // Modrinth's Maven); reached only behind ModList.isLoaded("sophisticatedbackpacks").
+    compileOnly("maven.modrinth:sophisticated-core:${sophisticated_core_version}") { transitive = false }
+    compileOnly("maven.modrinth:sophisticated-backpacks:${sophisticated_backpacks_version}") { transitive = false }
+    if (project.hasProperty("storageContractTests")) {
+        runtimeOnly("maven.modrinth:sophisticated-core:${sophisticated_core_version}") { transitive = false }
+        runtimeOnly("maven.modrinth:sophisticated-backpacks:${sophisticated_backpacks_version}") { transitive = false }
     }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'

@@ -13,6 +13,7 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/furnace/mixin/` — furnace mixin package; nothing else may live here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/cosmeticarmor/` — owned cosmetic armour (0.7.0): persistent-data schema, live per-player container, slot rule, death/clone lifecycle, optional sync payload, import of a migrated document
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/equipment/` — the equipment menu (0.7.0): registration and open validation, menu, index layout and transfer policy (pure), 2x2 crafting, armour slot rule, open and visibility payloads
+- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/equipment/storage/` — embedded storage tabs (in progress): the `equipment_storage` menu type and its opening header; names no storage-mod type
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/actions/` — shared inventory-action core: immutable planner facts, stack identity, storage classification and topology, deny policy, and the per-player snapshot session store (`SnapshotSession`, `SnapshotSessions`) that transfer and sort both claim from; depends on no feature
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/actions/mixin/` — the double-chest backing accessor; nothing else may live here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/sorting/` — sort planner, `MenuSorting` (claim and commit), sort-v1 request/state payloads
@@ -35,6 +36,8 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/` — inter-mod message router and client sinks (`InterModMessages`, `ClientSinks`); each other-mod or client-mod seam lives in one of the six subfolders
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/client/` — client-only bridges to Evil Eye Client: equipment, transfer, sort and refill callbacks, and the shared `SnapshotTicket` holder
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/curios/` — loader-gated Curios equipment menu and real `CurioSlot` placement; `CuriosEquipmentIntegration` names no Curios type
+- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/storage/` — loader gate for storage-mod adapters (`StorageIntegrations`)
+- `src/main/java/io/github/dirtyredz/evileyetweaks/integration/storage/sophisticated/` — Sophisticated Backpacks discovery and `EmbeddedBackpackMenu` (its own `BackpackContainer` under the panel menu type); every Sophisticated type stays here
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/dank/` — loader-gated Dank Storage bulk-storage access
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/essentials/` — accepts the Evil Eye Essentials settings provider
 - `src/main/java/io/github/dirtyredz/evileyetweaks/integration/ironchests/` — loader-gated Iron Chests physical backing recognition
@@ -44,6 +47,7 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/test/java/io/github/dirtyredz/evileyetweaks/` — pure JUnit tests, mirroring the main packages (`config/`, `doors/`, `entity/`, `food/`, `integration/`, `inventory/`, `pickup/`, `settings/`, `world/`)
 - `src/gameTest/java/io/github/dirtyredz/evileyetweaks/` — NeoForge GameTests (`GameTestFixtures` at the root, then `doors/`, `entity/`, `food/`, `integration/`, `inventory/`, `pickup/`, `settings/`, `world/`); never in the release jar
 - `src/curiosGameTest/` — opt-in Curios contract GameTests and test slot types (`./gradlew -PcuriosContractTests runGameTestServer`); not part of the default fast gate, never in the release jar
+- `src/storageGameTest/` — opt-in storage contract GameTests (`./gradlew -PstorageContractTests runGameTestServer`, Sophisticated Core/Backpacks from Modrinth Maven on the runtime classpath); never in the release jar
 - `src/inventoryGameTest/` — opt-in live Dank Storage GameTests (`./gradlew -PinventoryContractTests runGameTestServer`, cached hosted CurseMaven dependency); not part of the default fast gate, never in the release jar
 - `src/gameTest/resources/` — GameTest structures (`empty`, `plot`) and test-only coal cooking recipes
 - `docs/` — architecture, decisions, gotchas, upstream contracts, release notes
