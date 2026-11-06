@@ -99,9 +99,15 @@ dependencies {
     // Modrinth's Maven); reached only behind ModList.isLoaded("sophisticatedbackpacks").
     compileOnly("maven.modrinth:sophisticated-core:${sophisticated_core_version}") { transitive = false }
     compileOnly("maven.modrinth:sophisticated-backpacks:${sophisticated_backpacks_version}") { transitive = false }
+    // EnderChests (Ender Pouch and Ender Bag) and its ShetiPhian Core, same pins as the pack, behind
+    // ModList.isLoaded("enderchests").
+    compileOnly("maven.modrinth:enderchests:${enderchests_version}") { transitive = false }
+    compileOnly("maven.modrinth:shetiphiancore:${shetiphiancore_version}") { transitive = false }
     if (project.hasProperty("storageContractTests")) {
         runtimeOnly("maven.modrinth:sophisticated-core:${sophisticated_core_version}") { transitive = false }
         runtimeOnly("maven.modrinth:sophisticated-backpacks:${sophisticated_backpacks_version}") { transitive = false }
+        runtimeOnly("maven.modrinth:enderchests:${enderchests_version}") { transitive = false }
+        runtimeOnly("maven.modrinth:shetiphiancore:${shetiphiancore_version}") { transitive = false }
     }
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
