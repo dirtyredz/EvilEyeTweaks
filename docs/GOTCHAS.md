@@ -104,3 +104,22 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
 - **Do not replace the v1 transfer registration when changing modes.** Keeping it alongside the optional
   v2 request lets old clients retain ALL. Do not append a mode byte to a v1 packet. Matching uses the
   original destination keys, including components; an empty destination accepts nothing in MATCHING.
+
+## Embedded storage tabs
+
+- **Source locking.** The source item is bound by location (inventory slot or `curio|<id>|<index>`), item kind, owner/code,
+  backing identity and size, re-validated before every click, direct quick-move and broadcast. Block three paths: pick-up
+  of the source slot (`SourceLockedSlot`), SWAP on its hotbar number key, and SWAP with the offhand (40). Do not weaken any
+  of the three; each lets the player drop the item the menu depends on.
+- **`ChestHelper.getCapacity` is a level code, not a slot count.** Size the Ender Bag with
+  `InventoryInternal.getContainerSize()`; the backing array can be larger than what is accessible.
+- **Modrinth Maven version numbers resolve to the Forge file.** Forge, Fabric and NeoForge files share `1.21.1-1.0`; pin
+  EnderChests (`h1wflNQi`) and ShetiPhian Core (`qWurdalj`) by Modrinth version id in `gradle.properties`.
+- **Registry compatibility.** `evileye_tweaks:equipment_storage` is a registry entry: server and client both need 0.12.0.
+  Old Client + new Tweaks keeps the equipment panel and native storage screens; new Client + old Tweaks has no storage tabs.
+- **Mock GameTest players** need an accept-all ad-hoc channel set (`GameTestFixtures.mockPlayer`) once a storage mod is on
+  the runtime classpath: their join-time payloads (Sophisticated Core `sync_recent_crafted_results`, ShetiPhian Core
+  `team_sync`) otherwise abort `PlayerList.placeNewPlayer`.
+- **`FakePlayer.openMenu` is a no-op.** Tests that switch menus use `PanelTestPlayer`, whose `openMenu` really switches.
+- **Storage menus are excluded from bulk sort/move-all.** Tweaks' classification fails closed on them; do not enrol them
+  without a snapshot/commit adapter that understands the source lock.

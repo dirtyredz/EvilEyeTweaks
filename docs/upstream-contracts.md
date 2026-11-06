@@ -168,3 +168,29 @@ The approved owner amendments are active for refill: offhand plus identical-firs
 ## Inventory actions (0.8.1)
 
 Round-4 sorting follows DEFAULT/SEARCH_TAB: localized custom name (blank last), first item-identity search rank (missing -1), tooltip-ordered enchantments, damage, localized display name, ordered potion effects, then supported component values and stable ties. Inspected IPN 2.2.5 component behavior includes sorted shared keys, map size, typed NBT, text contents/siblings, map/dyed values, projectiles, enchantment score and potion score. No upstream implementation, translations or assets copied. Dank Storage 20 (CurseMaven 335673/7539725) exposes the bulk setItemsDank/setDirty(false) seam.
+
+## EnderChests 1.21.1-1.0 and ShetiPhian Core 1.21.1-1.1 (0.12.0)
+
+NeoForge files by Modrinth version id: EnderChests `h1wflNQi` (sha1 `ff47e1a4ff4f2633706b0657c098eabbf09530da`), ShetiPhian
+Core `qWurdalj`. Inspected by disassembly; compile-only. The version number alone resolves to the Forge file.
+
+- **Pouch (Ender Pouch)** `ItemEnderPouch.openInventory`: gated by config `allowEnderPouch`; opens a vanilla 3-row chest
+  menu over `player.getEnderChestInventory()`. There is no owner or code: it is the player's own ender inventory.
+- **Bag (Ender Bag)** `ItemEnderBag.openInventory`: reads `StackHelper.getOwnerID` and `getCode`; no owner/code shows the
+  "corrupted" message; `allowPublicBags` gates public bags; opens via `ContainerProviders$EnderBag` ->
+  `ContainerEnderChest` over `ChestHelper.getChest(level, owner, code)`. 54 hideable slots; the accessible size is
+  `InventoryInternal.getContainerSize()`. There is no owner-equals-player check.
+- **`IOpenable` / `IOpenable$Type`**: Type is NONE, EITHER, BAG or POUCH; `test` matches an item against a type.
+- **`EnderChests.CURIO_SCANNER`**: `BiFunction<LivingEntity, Type, Pair<String, ItemStack>>`; the string is
+  `curio|<id>|<index>`; the default returns null (no Curios).
+- **`ChestHelper`**: `getChest(...)` returns the shared `InventoryInternal`; `getCapacity(...)` returns a level code, not a
+  slot count.
+- **`Configs.ACCESS_SETTINGS`** fields used: `allowEnderPouch`, `allowPublicBags`.
+
+## Sophisticated Backpacks 3.26.20.2244 and Core 1.5.28.2458 (0.12.0)
+
+Compile-only (Modrinth Maven, loader-gated). Surfaces used: `BackpackContainer` (constructed over the real backpack context;
+the embedded menu overrides only `getType`, `stillValid`, `openSettings`), `BackpackContainer.openSettings` ->
+`BackpackSettingsContainerMenu`. Closing the settings menu sends an empty `BackpackOpenPayload`, which reopens a native
+`BackpackContainer` over the context; `PlayerContainerEvent.Open` is how `BackpackSettingsReturn` notices it and swaps in the
+embedded menu. Re-check these when the pins move.

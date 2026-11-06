@@ -2,8 +2,8 @@ package io.github.dirtyredz.evileyetweaks.inventory.cosmeticarmor;
 
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenu;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenuData;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentMenuData;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.AfterBatch;

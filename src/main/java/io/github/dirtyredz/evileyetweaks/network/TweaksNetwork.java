@@ -43,6 +43,14 @@ public final class TweaksNetwork {
         sorting.playToServer(io.github.dirtyredz.evileyetweaks.inventory.sorting.SortRequestPayload.TYPE,
                 io.github.dirtyredz.evileyetweaks.inventory.sorting.SortRequestPayload.STREAM_CODEC,
                 io.github.dirtyredz.evileyetweaks.inventory.sorting.SortRequestPayload::handle);
+        // Embedded storage tabs: their own optional channel, so equipment-v1 and the global protocol stay unchanged.
+        PayloadRegistrar storage = event.registrar("equipment_storage").versioned("1").optional();
+        storage.playToServer(io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload::handle);
+        storage.playToClient(io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageStatePayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageStatePayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageStatePayload::handle);
         PayloadRegistrar registrar = event.registrar(EvilEyeTweaks.MOD_ID).versioned(PROTOCOL_VERSION).optional();
         registrar.playToClient(PickupReceiptPayload.TYPE, PickupReceiptPayload.STREAM_CODEC, PickupReceiptPayload::handle);
         registrar.playToClient(FoodSnapshotPayload.TYPE, FoodSnapshotPayload.STREAM_CODEC, FoodSnapshotPayload::handle);

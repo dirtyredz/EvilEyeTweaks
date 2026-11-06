@@ -1,8 +1,8 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.policy;
 
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.CurioSlotId;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.HandlerShape;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.Region;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.CurioSlotId;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.HandlerShape;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.Region;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

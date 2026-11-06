@@ -59,7 +59,7 @@ public final class PetAndAttributeGameTests {
     }
 
     private static ServerPlayer owner(GameTestHelper helper, BlockPos at, float yaw) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = io.github.dirtyredz.evileyetweaks.GameTestFixtures.mockPlayer(helper);
         Vec3 pos = Vec3.atBottomCenterOf(helper.absolutePos(at));
         player.moveTo(pos.x, pos.y, pos.z, yaw, 0);
         player.yBodyRot = yaw;

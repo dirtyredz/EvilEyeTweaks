@@ -1,6 +1,6 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.policy;
 
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.CurioSlotId;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.CurioSlotId;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
 

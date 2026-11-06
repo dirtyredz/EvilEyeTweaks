@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-11-06 - Embedded storage tabs: separate menu, native reuse (0.12.0)
+
+**Decision.** (1) Backpack and Ender storage are their own menu type `evileye_tweaks:equipment_storage`, not slots in the
+equipment menu; the backpack tab is Sophisticated's native `BackpackContainer` with only `getType`, `stillValid` and
+`openSettings` overridden (owner ruling, option B). (2) Embedded ender storage refuses nestable items (backpacks, Ender
+Pouches, Ender Bags) going in; existing ones can be taken out. (3) No "Open full view" control: native Sophisticated
+controls live in the embedded backpack tab itself, and Ender items have no native controls. (4) Rollout is coordinated
+Tweaks + Client 0.12.0 because the menu type is a registry entry; the optional `equipment_storage` v1 channel is negotiated
+separately. (5) Worn pouches and bags are found with EnderChests' own `CURIO_SCANNER` (null without Curios) instead of an
+`integration/curios` resolver; location strings stay `curio|<id>|<index>`. (6) EnderChests and ShetiPhian Core are pinned by
+Modrinth version id. **Why:** a native backpack keeps upgrades, sorting and sync correct with no reimplementation; one
+shape per menu keeps cursor, topology and validity simple; the nesting rule stops a container being stored inside its own
+chain; the native scanner avoids a second Curios resolver that could disagree with the mod. **Rejected:** a full-view escape
+as a substitute for native controls; a reimplemented backpack grid; extending the equipment menu with storage slots; Maven
+version numbers (see GOTCHAS: they resolve to the Forge file).
+
 ## 2026-11-05 - Transfer v1 and v2 are separate optional channels; one snapshot session serves transfer and sort
 
 **Decision.** `inventory_transfer` (version 1: state and the ALL-only request) stays registered unchanged; matching

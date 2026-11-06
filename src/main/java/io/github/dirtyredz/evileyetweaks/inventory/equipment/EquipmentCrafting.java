@@ -1,5 +1,6 @@
 package io.github.dirtyredz.evileyetweaks.inventory.equipment;
 
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;

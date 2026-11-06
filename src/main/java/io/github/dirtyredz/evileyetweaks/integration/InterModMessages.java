@@ -13,7 +13,8 @@ import java.util.function.Predicate;
 /**
  * Routes inter-mod messages sent to {@code evileye_tweaks} to the class responsible for each contract. Contracts
  * live with their handlers: {@link ClientSinks} (display sinks) and {@link EquipmentClientBridge} (the equipment
- * screen factory, client only). A message of the wrong shape, or for a client contract on a dedicated server, is
+ * screen factory, client only) and {@code EquipmentStorageClientBridge} (the storage screen factory, client only). A
+ * message of the wrong shape, or for a client contract on a dedicated server, is
  * logged and ignored.
  */
 public final class InterModMessages {
@@ -38,6 +39,9 @@ public final class InterModMessages {
                 case ClientSinks.FOOD_SNAPSHOTS -> ClientSinks::acceptFood;
                 case ClientSinks.COSMETIC_ARMOR_DISPLAY -> ClientSinks::acceptCosmeticArmor;
                 case EquipmentClientBridge.SCREEN_FACTORY -> client ? EquipmentClientBridge::acceptScreenFactory : null;
+                case io.github.dirtyredz.evileyetweaks.integration.client.EquipmentStorageClientBridge.SCREEN_FACTORY ->
+                        client ? io.github.dirtyredz.evileyetweaks.integration.client.EquipmentStorageClientBridge::acceptScreenFactory : null;
+                case ClientSinks.EQUIPMENT_STORAGE_STATUS -> ClientSinks::acceptStorageStatus;
                 default -> null;
             };
             if (handler == null) {

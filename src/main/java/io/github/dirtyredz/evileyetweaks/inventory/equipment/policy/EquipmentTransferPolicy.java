@@ -1,6 +1,6 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.policy;
 
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.Region;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.Region;
 
 import java.util.ArrayList;
 import java.util.List;

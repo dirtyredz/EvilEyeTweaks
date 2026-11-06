@@ -1,4 +1,4 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.policy;
 
 import java.util.ArrayList;
 import java.util.List;
