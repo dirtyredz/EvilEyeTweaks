@@ -255,7 +255,7 @@ Shift-click. Matching tops up compatible stacks before putting matching overflow
 an empty destination moves nothing. Both directions use storage and the 27-slot main inventory.
 Older Client requests retain ALL. All existing eligibility, denylist, token and storage safeguards apply.
 
-## Embedded Backpack and Ender tabs (`inventory/equipment/storage/`, since 0.12.0, server side)
+## Embedded Backpack and Ender tabs (`inventory/equipment/storage/` and `switching/`, since 0.12.0, server side)
 
 With Evil Eye Client 0.12.0 the equipment panel gains Backpack and Ender tabs (this mod supplies the server menus; the
 screens are Client's). Both sides need 0.12.0 (the menu type is a registry entry).

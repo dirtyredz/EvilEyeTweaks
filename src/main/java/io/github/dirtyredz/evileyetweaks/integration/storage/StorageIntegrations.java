@@ -4,6 +4,7 @@ import io.github.dirtyredz.evileyetweaks.integration.storage.enderchests.EnderSt
 import io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated.BackpackSettingsReturn;
 import io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated.BackpackStorageAdapter;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageKind;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageRules;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,7 +16,8 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Loader gate for the storage-mod adapters. Names no storage-mod type: an adapter class is touched only after its
- * mod is known to be loaded, so the pack runs without either mod.
+ * mod is known to be loaded, so the pack runs without either mod. Registers the adapters into the core's
+ * {@link StorageRules} port; the core imports nothing from this package.
  */
 public final class StorageIntegrations {
     public static final String SOPHISTICATED_BACKPACKS = "sophisticatedbackpacks";
@@ -24,18 +26,19 @@ public final class StorageIntegrations {
     private StorageIntegrations() {
     }
 
-    /** Registers the adapters' game-bus listeners (only for the mods that are loaded). */
+    /** Registers each loaded mod's adapter into {@link StorageRules} and its game-bus listeners. */
     public static void register() {
-        if (available(StorageKind.BACKPACK)) {
+        if (ModList.get().isLoaded(SOPHISTICATED_BACKPACKS)) {
+            StorageRules.register(StorageKind.BACKPACK, new BackpackRules());
             BackpackSettingsReturn.register();
+        }
+        if (ModList.get().isLoaded(ENDER_CHESTS)) {
+            StorageRules.register(StorageKind.ENDER, new EnderRules());
         }
     }
 
     public static boolean available(StorageKind kind) {
-        return switch (kind) {
-            case BACKPACK -> ModList.get().isLoaded(SOPHISTICATED_BACKPACKS);
-            case ENDER -> ModList.get().isLoaded(ENDER_CHESTS);
-        };
+        return StorageRules.available(kind);
     }
 
     /**
@@ -44,13 +47,7 @@ public final class StorageIntegrations {
      * player carries no such item, or access is refused (the adapter tells the player why).
      */
     public static BooleanSupplier prepare(ServerPlayer player, StorageKind kind) {
-        if (!available(kind)) {
-            return null;
-        }
-        return switch (kind) {
-            case BACKPACK -> BackpackStorageAdapter.prepare(player);
-            case ENDER -> EnderStorageAdapter.prepare(player);
-        };
+        return StorageRules.prepare(player, kind);
     }
 
     /** Opens the embedded menu of {@code kind} for {@code player}; false when unavailable or refused. */
@@ -59,24 +56,39 @@ public final class StorageIntegrations {
         return opening != null && opening.getAsBoolean();
     }
 
-    /** The client menu for a backpack opening, or null when its integration is unavailable. */
-    public static AbstractContainerMenu fromNetwork(StorageKind kind, int containerId, Inventory inventory, int session,
-                                                    RegistryFriendlyByteBuf buf) {
-        if (kind != StorageKind.BACKPACK || !available(kind)) {
-            return null;
+    /** Sophisticated Backpacks' contribution; instantiated only when that mod is loaded. */
+    private static final class BackpackRules implements StorageRules.Adapter {
+        @Override
+        public BooleanSupplier prepare(ServerPlayer player) {
+            return BackpackStorageAdapter.prepare(player);
         }
-        return BackpackStorageAdapter.fromNetwork(containerId, inventory, session, buf);
+
+        @Override
+        public AbstractContainerMenu menuFromNetwork(int containerId, Inventory inventory, int session, RegistryFriendlyByteBuf buf) {
+            return BackpackStorageAdapter.fromNetwork(containerId, inventory, session, buf);
+        }
+
+        @Override
+        public boolean isNested(ItemStack stack) {
+            return BackpackStorageAdapter.isBackpack(stack);
+        }
     }
 
-    /**
-     * True for items an embedded storage tab refuses to take in: backpacks, Ender Pouches and Ender Bags. Refusing them
-     * prevents self-insertion and linked-storage cycles; the native screens keep their own nesting rules.
-     */
-    public static boolean nestable(ItemStack stack) {
-        if (stack.isEmpty()) {
-            return false;
+    /** EnderChests' contribution; instantiated only when that mod is loaded. Its client menu is built by the core. */
+    private static final class EnderRules implements StorageRules.Adapter {
+        @Override
+        public BooleanSupplier prepare(ServerPlayer player) {
+            return EnderStorageAdapter.prepare(player);
         }
-        return available(StorageKind.BACKPACK) && BackpackStorageAdapter.isBackpack(stack)
-                || available(StorageKind.ENDER) && EnderStorageAdapter.isEnderStorage(stack);
+
+        @Override
+        public AbstractContainerMenu menuFromNetwork(int containerId, Inventory inventory, int session, RegistryFriendlyByteBuf buf) {
+            return null;
+        }
+
+        @Override
+        public boolean isNested(ItemStack stack) {
+            return EnderStorageAdapter.isEnderStorage(stack);
+        }
     }
 }

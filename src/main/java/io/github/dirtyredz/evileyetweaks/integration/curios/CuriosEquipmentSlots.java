@@ -1,8 +1,8 @@
 package io.github.dirtyredz.evileyetweaks.integration.curios;
 
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.CurioSlotId;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.HandlerShape;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.CurioSlotId;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.HandlerShape;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.SimpleContainer;

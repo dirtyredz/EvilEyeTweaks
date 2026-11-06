@@ -1,10 +1,14 @@
 package io.github.dirtyredz.evileyetweaks.inventory.equipment;
 
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentMenuData;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSessionState;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentTransferPolicy;
 import com.mojang.datafixers.util.Pair;
 import io.github.dirtyredz.evileyetweaks.inventory.cosmeticarmor.CosmeticArmorInventory;
 import io.github.dirtyredz.evileyetweaks.inventory.cosmeticarmor.CosmeticArmorSlot;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.CurioSlotId;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.Region;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.CurioSlotId;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.Region;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;

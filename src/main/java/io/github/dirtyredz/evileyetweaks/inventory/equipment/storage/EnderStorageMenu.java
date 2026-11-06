@@ -1,6 +1,5 @@
 package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
 
-import io.github.dirtyredz.evileyetweaks.integration.storage.StorageIntegrations;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -51,7 +50,7 @@ public class EnderStorageMenu extends AbstractContainerMenu implements Equipment
             addSlot(new Slot(backing, i, 0, 0) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return !StorageIntegrations.nestable(stack) && super.mayPlace(stack);
+                    return !StorageRules.nestable(stack) && super.mayPlace(stack);
                 }
             });
         }
@@ -131,7 +130,7 @@ public class EnderStorageMenu extends AbstractContainerMenu implements Equipment
         ItemStack moving = slot.getItem();
         ItemStack original = moving.copy();
         boolean moved = false;
-        for (StorageTransferPolicy.Range range : StorageTransferPolicy.destinations(index, capacity, StorageIntegrations.nestable(moving))) {
+        for (StorageTransferPolicy.Range range : StorageTransferPolicy.destinations(index, capacity, StorageRules.nestable(moving))) {
             if (moveItemStackTo(moving, range.start(), range.end(), false)) {
                 moved = true;
             }

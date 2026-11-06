@@ -1,5 +1,6 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.switching;
 
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageKind;
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;

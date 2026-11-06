@@ -1,5 +1,7 @@
 package io.github.dirtyredz.evileyetweaks.inventory.equipment;
 
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentMenuData;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout;
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.GameTestFixtures;
 import io.github.dirtyredz.evileyetweaks.inventory.cosmeticarmor.CosmeticArmorData;

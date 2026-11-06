@@ -1,8 +1,8 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.policy;
 
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout.Region;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentTransferPolicy.Fit;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentTransferPolicy.Range;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout.Region;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentTransferPolicy.Fit;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentTransferPolicy.Range;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

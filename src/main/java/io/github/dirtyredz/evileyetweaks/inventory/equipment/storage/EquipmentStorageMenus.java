@@ -1,8 +1,7 @@
 package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
 
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
-import io.github.dirtyredz.evileyetweaks.integration.storage.StorageIntegrations;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenuHandoff;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentMenuHandoff;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -61,7 +60,7 @@ public final class EquipmentStorageMenus {
         StorageKind kind = StorageKind.read(buf);
         int session = buf.readInt();
         AbstractContainerMenu menu = kind == StorageKind.ENDER ? enderFromNetwork(containerId, inventory, session, buf)
-                : StorageIntegrations.fromNetwork(kind, containerId, inventory, session, buf);
+                : StorageRules.menuFromNetwork(kind, containerId, inventory, session, buf);
         if (menu == null) {
             throw new DecoderException("No storage integration for " + kind);
         }

@@ -1,8 +1,8 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.switching;
 
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.integration.ClientSinks;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageRequestPayload.Target;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.Target;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

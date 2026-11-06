@@ -11,12 +11,12 @@ import net.minecraft.world.item.Items;
  * any container (usually the player's vanilla ender inventory). Valid while the eye stays in that slot and the test has
  * not revoked it.
  */
-final class TestStorageSource implements StorageSource {
+public final class TestStorageSource implements StorageSource {
     private final Container backing;
     private final int lockedInventorySlot;
     boolean revoked;
 
-    TestStorageSource(Container backing, int lockedInventorySlot) {
+    public TestStorageSource(Container backing, int lockedInventorySlot) {
         this.backing = backing;
         this.lockedInventorySlot = lockedInventorySlot;
     }
@@ -42,11 +42,11 @@ final class TestStorageSource implements StorageSource {
     }
 
     /** A backing that counts viewers, to prove startOpen/stopOpen pairing. */
-    static final class CountingContainer extends SimpleContainer {
-        int opened;
-        int closed;
+    public static final class CountingContainer extends SimpleContainer {
+        public int opened;
+        public int closed;
 
-        CountingContainer(int size) {
+        public CountingContainer(int size) {
             super(size);
         }
 

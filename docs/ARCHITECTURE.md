@@ -148,13 +148,17 @@ CosmeticArmorSync -> cosmetic_armor payload -> client sink (own: login/respawn/d
 
 ```
 EquipmentStorageRequestPayload(containerId, target) -> EquipmentStorageTransitions
-   target pre-resolved (StorageIntegrations.prepare) -> EquipmentMenuHandoff (cursor) -> seamless open of a FRESH menu
+   target pre-resolved (StorageRules.prepare, registered by StorageIntegrations) -> EquipmentMenuHandoff (cursor) -> seamless open of a FRESH menu
    refused -> EquipmentStorageStatePayload;  failure after the old menu closed -> closeContainer
 ```
 
 - **Fresh-menu transitions.** Equipment, backpack and ender are separate server menus; a switch never mutates a menu.
   The request must name the open menu's containerId and the open menu must be an `EquipmentMenu` or a storage menu.
   The target is resolved before anything closes, so refusals leave the old menu intact.
+- **Dependency direction.** The core (`inventory/equipment/storage`, `switching`) owns a small port, `StorageRules`: `StorageKind`,
+  the per-kind adapter (prepare an opening, build the client menu, answer `nestable`) and the `nestable` check. `integration/storage`
+  depends on the core: `StorageIntegrations.register()` registers an adapter per loaded storage mod at startup. The core
+  imports nothing from `integration/storage`; a kind with no adapter is simply unavailable.
 - **Cursor ownership.** `EquipmentMenuHandoff` takes the cursor of any open menu and installs it on the menu that opened,
   else `placeItemBackInInventory`; it moves once. `seamless(...)` returns false from
   `shouldTriggerClientSideContainerClosingOnOpen`, so the client screen is not closed first (no mouse jump).

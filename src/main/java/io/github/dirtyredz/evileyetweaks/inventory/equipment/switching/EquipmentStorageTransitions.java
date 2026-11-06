@@ -1,10 +1,10 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.switching;
 
-import io.github.dirtyredz.evileyetweaks.integration.storage.StorageIntegrations;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenuAccess;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageRules;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenu;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenuHandoff;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenus;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageRequestPayload.Target;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.Target;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -39,7 +39,7 @@ public final class EquipmentStorageTransitions {
         if (target == Target.EQUIPMENT) {
             opened = EquipmentMenus.open(player);
         } else {
-            BooleanSupplier opening = StorageIntegrations.prepare(player, target.kind());
+            BooleanSupplier opening = StorageRules.prepare(player, target.kind());
             if (opening == null) {
                 reject(player, target, "evileye_tweaks.equipment_storage.missing." + target.token());
                 return false;

@@ -1,11 +1,15 @@
-package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
+package io.github.dirtyredz.evileyetweaks.inventory.equipment.switching;
 
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EnderStorageMenu;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenus;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.PanelTestPlayer;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.TestStorageSource;
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.inventory.cosmeticarmor.CosmeticArmorData;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenu;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenus;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentSlotLayout;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageRequestPayload.Target;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.policy.EquipmentSlotLayout;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.Target;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;

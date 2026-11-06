@@ -2,9 +2,9 @@ package io.github.dirtyredz.evileyetweaks.integration.client;
 
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenus;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageRequestPayload;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageRequestPayload.Target;
-import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageTransitions;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.Target;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageTransitions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.MenuScreens;
