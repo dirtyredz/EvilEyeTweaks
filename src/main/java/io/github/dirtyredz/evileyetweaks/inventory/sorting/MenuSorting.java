@@ -3,6 +3,8 @@ package io.github.dirtyredz.evileyetweaks.inventory.sorting;
 import io.github.dirtyredz.evileyetweaks.config.TweaksConfig;
 import io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSession;
 import io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.StorageAccess;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.StorageTopology;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.Slot;
@@ -22,9 +24,19 @@ public final class MenuSorting {
                 PacketDistributor.sendToPlayer(player, new SortStatePayload(
                         player.containerMenu.containerId, TweaksConfig.inventoryActions().sorting() ? token : 0,
                         current == null ? List.of() : current.access().main().stream().map(slot -> slot.index).toList(),
-                        current == null ? List.of() : current.access().storage().stream().map(slot -> slot.index).toList()));
+                        current == null ? List.of() : advertised(current.access())));
             }
         });
+    }
+
+    /**
+     * The storage indices published to the client. A store that sorts itself ignores the client's order, so its list is
+     * only the grouping hint and is capped at the wire bound (a Netherite backpack has more slots than that); every
+     * other store is classified within the bound already.
+     */
+    static List<Integer> advertised(StorageAccess access) {
+        var indices = access.storage().stream().map(slot -> slot.index);
+        return (access.nativeStorageSort() == null ? indices : indices.limit(StorageTopology.MAX_STORAGE_INDICES)).toList();
     }
 
     /** Source indices are only an ordering hint; the server derives all items and counts. */
@@ -33,6 +45,12 @@ public final class MenuSorting {
         if (session == null) return false;
         List<Slot> slots = main ? session.access().main() : session.access().storage();
         if (!TweaksConfig.inventoryActions().sorting() || slots.isEmpty()) return false;
+        Runnable nativeSort = main ? null : session.access().nativeStorageSort();
+        if (nativeSort != null) {
+            nativeSort.run();
+            player.containerMenu.broadcastChanges();
+            return true;
+        }
         var prototypes = SnapshotSession.prototypesOf(slots);
         var plan = SortPlanner.plan(session.facts(player, slots, prototypes), order);
         return plan.isPresent() && session.commit(player, slots, plan.get(), prototypes);

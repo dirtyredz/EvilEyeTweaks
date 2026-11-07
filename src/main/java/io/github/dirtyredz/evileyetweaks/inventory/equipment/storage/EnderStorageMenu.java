@@ -1,5 +1,8 @@
 package io.github.dirtyredz.evileyetweaks.inventory.equipment.storage;
 
+import io.github.dirtyredz.evileyetweaks.inventory.actions.PlainStorageMenu;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.StorageAccess;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.StorageAccessProvider;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
  * closes through {@code stillValid}); the source slot is locked; nestable storage items (backpacks, pouches, bags)
  * never enter storage; the backing sees {@code startOpen}/{@code stopOpen} like any chest viewer.
  */
-public class EnderStorageMenu extends AbstractContainerMenu implements EquipmentStorageMenuAccess {
+public class EnderStorageMenu extends AbstractContainerMenu implements EquipmentStorageMenuAccess, StorageAccessProvider {
     /** Largest accessible size any ender backing has (a fully upgraded bag shows six rows). */
     public static final int MAX_CAPACITY = 54;
 
@@ -92,6 +95,18 @@ public class EnderStorageMenu extends AbstractContainerMenu implements Equipment
     /** True on the client; on the server while the source still binds this session. */
     private boolean current() {
         return source == null || player instanceof ServerPlayer server && source.valid(server);
+    }
+
+    /**
+     * Sort and transfer see the storage slots and the 27 main slots (the hotbar stays out, as on a chest) while the
+     * source still binds this session; the locked source slot refuses pickup and placement, so the planners leave it.
+     */
+    @Override
+    public StorageAccess storageAccess(ServerPlayer player) {
+        if (player != this.player || !current()) {
+            return null;
+        }
+        return new PlainStorageMenu(slots.subList(0, capacity), slots.subList(capacity, capacity + StorageTransferPolicy.MAIN_SLOTS));
     }
 
     @Override

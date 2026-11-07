@@ -51,6 +51,12 @@ public final class TweaksNetwork {
         storage.playToClient(io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageStatePayload.TYPE,
                 io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageStatePayload.STREAM_CODEC,
                 io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageStatePayload::handle);
+        // The panel Trash Can (0.13.0): its own optional channel, so storage-v1 keeps its wire format and a client can
+        // tell from the negotiated channels whether this server embeds the trash.
+        event.registrar("equipment_trash").versioned("1").optional().playToServer(
+                io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentTrashRequestPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentTrashRequestPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentTrashRequestPayload::handle);
         PayloadRegistrar registrar = event.registrar(EvilEyeTweaks.MOD_ID).versioned(PROTOCOL_VERSION).optional();
         registrar.playToClient(PickupReceiptPayload.TYPE, PickupReceiptPayload.STREAM_CODEC, PickupReceiptPayload::handle);
         registrar.playToClient(FoodSnapshotPayload.TYPE, FoodSnapshotPayload.STREAM_CODEC, FoodSnapshotPayload::handle);

@@ -122,7 +122,9 @@
   "evileye_tweaks.equipment.too_many": "You have more equipment slots than the equipment panel can show.",
   "evileye_tweaks.equipment_storage.missing.backpack": "You are not carrying a backpack.",
   "evileye_tweaks.equipment_storage.missing.ender": "You are not carrying an Ender Pouch or Ender Bag you can open.",
+  "evileye_tweaks.equipment_storage.missing.trash": "The trash can is not available to you here.",
   "evileye_tweaks.equipment_storage.refused": "That storage could not be opened.",
+  "evileye_tweaks.equipment_storage.trash": "Trash Can",
   "evileye_tweaks.configuration.cosmeticArmor": "Cosmetic armour",
   "evileye_tweaks.configuration.cosmeticArmorShown": "Show cosmetic armour",
   "evileye_tweaks.configuration.cosmeticArmorKeepThroughDeath": "Keep cosmetic armour on death"

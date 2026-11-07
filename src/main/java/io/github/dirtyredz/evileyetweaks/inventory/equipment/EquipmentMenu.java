@@ -37,7 +37,7 @@ import java.util.List;
  * <p>Without Curios the curio identities in the opening data become inert placeholder slots, so menu indices still
  * match the server's and a stray update never addresses a missing slot.
  */
-public class EquipmentMenu extends AbstractContainerMenu {
+public class EquipmentMenu extends AbstractContainerMenu implements io.github.dirtyredz.evileyetweaks.inventory.actions.StorageAccessProvider {
     private static final EquipmentSlot[] ARMOR_HEAD_TO_FEET = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     protected final Player player;
@@ -124,6 +124,16 @@ public class EquipmentMenu extends AbstractContainerMenu {
     /** True while the server-side slot topology still matches the opening; the Curios variant checks its handlers. */
     protected boolean topologyCurrent() {
         return true;
+    }
+
+    /**
+     * The action rail and the sort key on the equipment panel sort the 27 main slots (no storage, so no transfer).
+     * Only while this session is still valid for its own player.
+     */
+    @Override
+    public io.github.dirtyredz.evileyetweaks.inventory.actions.StorageAccess storageAccess(net.minecraft.server.level.ServerPlayer player) {
+        return player == this.player && stillValid(player)
+                ? io.github.dirtyredz.evileyetweaks.inventory.actions.PlainStorageMenu.mainOnly(this, player) : null;
     }
 
     /** Marks this session stale; the server closes it through the normal {@code stillValid} path on its next tick. */

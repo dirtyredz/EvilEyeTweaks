@@ -27,7 +27,8 @@ import java.util.Locale;
  * native backpack menu through its loader-gated adapter.
  *
  * <p>Opening data: protocol varint, kind byte, session int, then the kind's own data (ender: capacity varint and
- * locked inventory slot + 1 varint; backpack: Sophisticated's context data).
+ * locked inventory slot + 1 varint; backpack: Sophisticated's context data; trash: capacity varint, always
+ * {@value TrashStorageMenu#CAPACITY}).
  */
 public final class EquipmentStorageMenus {
     /** Version of the opening data that precedes the adapter's own data. */
@@ -59,8 +60,11 @@ public final class EquipmentStorageMenus {
         }
         StorageKind kind = StorageKind.read(buf);
         int session = buf.readInt();
-        AbstractContainerMenu menu = kind == StorageKind.ENDER ? enderFromNetwork(containerId, inventory, session, buf)
-                : StorageRules.menuFromNetwork(kind, containerId, inventory, session, buf);
+        AbstractContainerMenu menu = switch (kind) {
+            case ENDER -> enderFromNetwork(containerId, inventory, session, buf);
+            case TRASH -> trashFromNetwork(containerId, inventory, session, buf);
+            case BACKPACK -> StorageRules.menuFromNetwork(kind, containerId, inventory, session, buf);
+        };
         if (menu == null) {
             throw new DecoderException("No storage integration for " + kind);
         }
@@ -74,6 +78,28 @@ public final class EquipmentStorageMenus {
             throw new DecoderException("Malformed ender storage opening: capacity " + capacity + ", locked " + locked);
         }
         return new EnderStorageMenu(TYPE.get(), containerId, inventory, new SimpleContainer(capacity), capacity, locked, session, null);
+    }
+
+    private static TrashStorageMenu trashFromNetwork(int containerId, Inventory inventory, int session, FriendlyByteBuf buf) {
+        int capacity = buf.readVarInt();
+        if (capacity != TrashStorageMenu.CAPACITY) {
+            throw new DecoderException("Malformed trash opening: capacity " + capacity);
+        }
+        return new TrashStorageMenu(TYPE.get(), containerId, inventory, session);
+    }
+
+    /**
+     * Opens the Trash Can tab (server) over a fresh disposal container; true when the menu is open. Authorisation is the
+     * caller's (the trash adapter registered in {@link StorageRules}); the caller moves the cursor.
+     */
+    public static boolean openTrash(ServerPlayer player, Component title) {
+        int session = player.getRandom().nextInt();
+        player.openMenu(EquipmentMenuHandoff.seamless((id, inventory, p) -> new TrashStorageMenu(TYPE.get(), id, inventory, session),
+                title), buf -> {
+            writeHeader(buf, StorageKind.TRASH, session);
+            buf.writeVarInt(TrashStorageMenu.CAPACITY);
+        });
+        return player.containerMenu instanceof TrashStorageMenu;
     }
 
     /** Opens the Ender tab over {@code source} (server); true when the menu is open. The caller moves the cursor. */
@@ -92,7 +118,7 @@ public final class EquipmentStorageMenus {
 
     /**
      * The presentation description of an embedded storage menu, or {@code null} for any other menu:
-     * {@code {Protocol, Kind: "backpack"|"ender", Session, Container, Capacity, Locked}}.
+     * {@code {Protocol, Kind: "backpack"|"ender"|"trash", Session, Container, Capacity, Locked}}.
      */
     public static CompoundTag describe(AbstractContainerMenu menu) {
         if (!(menu instanceof EquipmentStorageMenuAccess storage)) {

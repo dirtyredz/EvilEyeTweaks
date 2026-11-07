@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  *   <li>{@code cosmetic_armor_display_v1}: a {@code Supplier} of {@code BiConsumer<UUID, CompoundTag>}; receives a
  *       player's cosmetic armour display document {@code {Removed, SkinMask, Items: [{Slot 0..3 feet..head, ...stack}]}}.</li>
  *   <li>{@code equipment_storage_status_v1}: a {@code Supplier} of {@code Consumer<String>}; receives the target token
- *       ({@code equipment}, {@code backpack}, {@code ender}) of a refused panel tab switch.</li>
+ *       ({@code equipment}, {@code backpack}, {@code ender}, {@code trash}) of a refused panel tab switch.</li>
  * </ul>
  *
  * Sinks run on the client main thread. Without a registered sink the payloads are dropped.

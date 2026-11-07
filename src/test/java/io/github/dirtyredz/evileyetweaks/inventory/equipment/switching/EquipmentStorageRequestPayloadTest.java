@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** The storage-v1 request: lossless, hostile values refused, IMC tokens stable. */
+/** The storage-v1 request and the trash-v1 request: lossless, hostile values refused, IMC tokens stable. */
 class EquipmentStorageRequestPayloadTest {
     private static FriendlyByteBuf buffer() {
         return new FriendlyByteBuf(Unpooled.buffer());
@@ -35,7 +35,7 @@ class EquipmentStorageRequestPayloadTest {
     void unknownTargetIsRefused() {
         FriendlyByteBuf buf = buffer();
         buf.writeVarInt(5);
-        buf.writeByte(3);
+        buf.writeByte(Target.values().length);
         assertThrows(DecoderException.class, () -> EquipmentStorageRequestPayload.read(buf));
     }
 
@@ -48,10 +48,23 @@ class EquipmentStorageRequestPayloadTest {
     }
 
     @Test
+    void trashRequestRoundTripsAndRefusesNegativeIds() {
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(Unpooled.buffer(), net.minecraft.core.RegistryAccess.EMPTY);
+        EquipmentTrashRequestPayload.STREAM_CODEC.encode(buf, new EquipmentTrashRequestPayload(42));
+        assertEquals(new EquipmentTrashRequestPayload(42), EquipmentTrashRequestPayload.STREAM_CODEC.decode(buf));
+        assertFalse(buf.isReadable());
+        var hostile = new net.minecraft.network.RegistryFriendlyByteBuf(Unpooled.buffer(), net.minecraft.core.RegistryAccess.EMPTY);
+        hostile.writeVarInt(-3);
+        assertThrows(DecoderException.class, () -> EquipmentTrashRequestPayload.STREAM_CODEC.decode(hostile));
+    }
+
+    @Test
     void tokensAreTheImcContract() {
         assertEquals("equipment", Target.EQUIPMENT.token());
         assertEquals("backpack", Target.BACKPACK.token());
         assertEquals("ender", Target.ENDER.token());
+        assertEquals("trash", Target.TRASH.token());
+        assertEquals(Optional.of(Target.TRASH), Target.fromToken("trash"));
         assertEquals(Optional.of(Target.ENDER), Target.fromToken("ender"));
         assertEquals(Optional.empty(), Target.fromToken("ENDER"));
         assertEquals(Optional.empty(), Target.fromToken("chest"));
@@ -62,5 +75,6 @@ class EquipmentStorageRequestPayloadTest {
         assertNull(Target.EQUIPMENT.kind());
         assertEquals(StorageKind.BACKPACK, Target.BACKPACK.kind());
         assertEquals(StorageKind.ENDER, Target.ENDER.kind());
+        assertEquals(StorageKind.TRASH, Target.TRASH.kind());
     }
 }

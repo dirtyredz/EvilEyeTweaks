@@ -79,6 +79,22 @@ public record PlainStorageMenu(List<Slot> storage, List<Slot> main) implements S
         return main.size() == 27 ? new PlainStorageMenu(storage, main) : null;
     }
 
+    /**
+     * Main-inventory-only access for a menu that carries the player's 27 main slots as plain {@link Slot}s (the
+     * equipment panel, the panel's Trash Can): sort works on the inventory, transfer has no storage to move to. Null
+     * unless each main inventory slot 9..35 appears exactly once, active and of the plain class.
+     */
+    public static PlainStorageMenu mainOnly(AbstractContainerMenu menu, ServerPlayer player) {
+        Slot[] main = new Slot[27];
+        for (Slot slot : menu.slots) {
+            if (slot.container != player.getInventory() || slot.getContainerSlot() < 9 || slot.getContainerSlot() >= 36) continue;
+            if (slot.getClass() != Slot.class || !slot.isActive() || main[slot.getContainerSlot() - 9] != null) return null;
+            main[slot.getContainerSlot() - 9] = slot;
+        }
+        for (Slot slot : main) if (slot == null) return null;
+        return new PlainStorageMenu(List.of(), List.of(main));
+    }
+
     private static boolean plainCompound(CompoundContainer container) {
         CompoundContainerAccess access = (CompoundContainerAccess) container;
         Container first = access.evileye$first();

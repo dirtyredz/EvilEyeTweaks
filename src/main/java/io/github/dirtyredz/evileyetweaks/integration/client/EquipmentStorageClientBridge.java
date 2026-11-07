@@ -5,6 +5,7 @@ import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentSt
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageRequestPayload.Target;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentStorageTransitions;
+import io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentTrashRequestPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -37,13 +38,15 @@ import java.util.function.Predicate;
  *
  * <ul>
  *   <li>received {@value #SCREEN_FACTORY}: a {@code Supplier} of {@code Function<AbstractContainerMenu, Screen>}
- *       building the screen for an embedded storage menu (the native backpack menu subclass or the ender menu); it
+ *       building the screen for an embedded storage menu (the native backpack menu subclass, the ender menu or the trash menu); it
  *       must return a {@code MenuAccess} screen over that menu.</li>
  *   <li>received {@code equipment_storage_status_v1} (routed to {@code ClientSinks}): refused switches.</li>
  *   <li>sent {@value #DESCRIPTION}: {@code Function<AbstractContainerMenu, CompoundTag>},
  *       {@code {Protocol, Kind, Session, Container, Capacity, Locked}} for a storage menu, {@code null} otherwise.</li>
  *   <li>sent {@value #REQUEST}: {@code Predicate<String>}; asks the server to switch the open panel menu to the target
- *       token ({@code equipment}, {@code backpack}, {@code ender}); true when the request was sent.</li>
+ *       token ({@code equipment}, {@code backpack}, {@code ender}, and from 0.13.0 {@code trash}); true when the request
+ *       was sent. {@code trash} goes out only when this connection also negotiated the trash channel; false otherwise,
+ *       so the caller can fall back to {@code /trashcan}.</li>
  *   <li>sent {@value #AVAILABLE}: {@code BooleanSupplier}; true when a screen factory is registered and this
  *       connection negotiated storage-v1 (embedded tabs may be offered).</li>
  * </ul>
@@ -107,13 +110,26 @@ public final class EquipmentStorageClientBridge {
         return screenFactory != null && connection != null && connection.hasChannel(EquipmentStorageRequestPayload.TYPE);
     }
 
+    private static boolean trashNegotiated() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        return connection != null && connection.hasChannel(EquipmentTrashRequestPayload.TYPE);
+    }
+
     private static boolean request(String token) {
         Optional<Target> target = Target.fromToken(token);
         LocalPlayer player = Minecraft.getInstance().player;
         if (target.isEmpty() || player == null || !available() || !EquipmentStorageTransitions.panelMenu(player.containerMenu)) {
             return false;
         }
-        PacketDistributor.sendToServer(new EquipmentStorageRequestPayload(player.containerMenu.containerId, target.get()));
+        int containerId = player.containerMenu.containerId;
+        if (target.get() == Target.TRASH) {
+            if (!trashNegotiated()) {
+                return false;
+            }
+            PacketDistributor.sendToServer(new EquipmentTrashRequestPayload(containerId));
+            return true;
+        }
+        PacketDistributor.sendToServer(new EquipmentStorageRequestPayload(containerId, target.get()));
         return true;
     }
 

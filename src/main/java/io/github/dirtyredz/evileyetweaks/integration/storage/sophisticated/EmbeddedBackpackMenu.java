@@ -1,5 +1,7 @@
 package io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated;
 
+import io.github.dirtyredz.evileyetweaks.inventory.actions.StorageAccess;
+import io.github.dirtyredz.evileyetweaks.inventory.actions.StorageAccessProvider;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenuAccess;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.EquipmentStorageMenus;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageKind;
@@ -20,7 +22,7 @@ import net.p3pp3rf1y.sophisticatedbackpacks.common.gui.BackpackContext;
  * packets, NeoForge's advanced open payload) and a crash-report detail, so overriding it routes the client to the
  * equipment panel's screen without touching anything else.
  */
-public class EmbeddedBackpackMenu extends BackpackContainer implements EquipmentStorageMenuAccess {
+public class EmbeddedBackpackMenu extends BackpackContainer implements EquipmentStorageMenuAccess, StorageAccessProvider {
     private final int session;
 
     public EmbeddedBackpackMenu(int containerId, Player player, BackpackContext context, int session) {
@@ -36,6 +38,12 @@ public class EmbeddedBackpackMenu extends BackpackContainer implements Equipment
     @Override
     public boolean stillValid(Player player) {
         return super.stillValid(player) && !hasSomethingMessedWithStorage();
+    }
+
+    /** The action rail sorts and transfers here only while the menu still binds its backpack. */
+    @Override
+    public StorageAccess storageAccess(ServerPlayer player) {
+        return player == this.player && stillValid(player) ? BackpackStorageAccess.of(this, player) : null;
     }
 
     @Override

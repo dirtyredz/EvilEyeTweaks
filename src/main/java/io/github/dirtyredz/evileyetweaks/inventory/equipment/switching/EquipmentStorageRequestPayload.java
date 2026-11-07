@@ -24,9 +24,13 @@ public record EquipmentStorageRequestPayload(int containerId, Target target) imp
     public static final StreamCodec<RegistryFriendlyByteBuf, EquipmentStorageRequestPayload> STREAM_CODEC =
             StreamCodec.of((buf, payload) -> payload.write(buf), EquipmentStorageRequestPayload::read);
 
-    /** A panel tab backed by its own server menu. Written as one byte; the lower-case name is the IMC token. */
+    /**
+     * A panel destination backed by its own server menu. Written as one byte; the lower-case name is the IMC token.
+     * {@code TRASH} (0.13.0) is requested only over the separate trash channel ({@link EquipmentTrashRequestPayload}),
+     * so a client never sends it to a server that cannot read it; refusals of it go back only to clients that asked.
+     */
     public enum Target {
-        EQUIPMENT, BACKPACK, ENDER;
+        EQUIPMENT, BACKPACK, ENDER, TRASH;
 
         public String token() {
             return name().toLowerCase(Locale.ROOT);
@@ -55,6 +59,7 @@ public record EquipmentStorageRequestPayload(int containerId, Target target) imp
                 case EQUIPMENT -> null;
                 case BACKPACK -> StorageKind.BACKPACK;
                 case ENDER -> StorageKind.ENDER;
+                case TRASH -> StorageKind.TRASH;
             };
         }
     }
