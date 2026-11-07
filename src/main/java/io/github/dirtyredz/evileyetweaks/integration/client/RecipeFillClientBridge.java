@@ -39,6 +39,7 @@ import java.util.function.Function;
  * Results arrive through the {@code recipe_fill_status_v1} sink ({@link ClientSinks}).
  */
 public final class RecipeFillClientBridge {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(RecipeFillClientBridge.class);
     private static AbstractContainerMenu menu;
     private static long token;
     private static Object connection;
@@ -61,6 +62,8 @@ public final class RecipeFillClientBridge {
         InterModComms.sendTo("evileye_client", "recipe_fill_preview_v1", () -> preview);
         InterModComms.sendTo("evileye_client", "recipe_fill_availability_v1", () -> availability);
         InterModComms.sendTo("evileye_client", "recipe_fill_request_v1", () -> request);
+        java.util.function.Supplier<Integer> revisionSupplier = () -> revision;
+        InterModComms.sendTo("evileye_client", "recipe_fill_revision_v1", () -> revisionSupplier);
     }
 
     private static void clear() {
@@ -75,11 +78,16 @@ public final class RecipeFillClientBridge {
     public static void accept(RecipeFillStatePayload payload) {
         var client = Minecraft.getInstance();
         clear();
-        if (client.player == null || client.player.containerMenu.containerId != payload.container() || payload.token() == 0) return;
+        if (client.player == null || client.player.containerMenu.containerId != payload.container() || payload.token() == 0) {
+            LOGGER.info("Recipe fill state dropped: container {} token {} (open menu {})", payload.container(), payload.token(),
+                    client.player == null ? "none" : client.player.containerMenu.containerId);
+            return;
+        }
         menu = client.player.containerMenu;
         token = payload.token();
         connection = client.getConnection();
         available = payload.entries().stream().map(entry -> entry.prototype().copyWithCount(entry.count())).toList();
+        LOGGER.info("Recipe fill state accepted: container {}, {} carried stack kinds, revision {}", payload.container(), available.size(), revision);
     }
 
     public static void accept(RecipeFillResultPayload payload) {

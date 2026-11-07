@@ -53,13 +53,13 @@ public final class WornStorageFillGameTests {
      * Sophisticated finds Curios-worn backpacks through an identifier set it refreshes at most every 100 game ticks and
      * never before tick 99; a fresh test world is younger than that, so age it like a played world.
      */
-    private static void agedWorld(GameTestHelper helper) {
+    public static void agedWorld(GameTestHelper helper) {
         if (helper.getLevel().getLevelData() instanceof net.minecraft.world.level.storage.ServerLevelData data && data.getGameTime() < 1000) {
             data.setGameTime(1_000_000L);
         }
     }
 
-    private static ServerPlayer atTable(GameTestHelper helper, String name, int containerId) {
+    public static ServerPlayer atTable(GameTestHelper helper, String name, int containerId) {
         agedWorld(helper);
         ServerPlayer player = GameTestFixtures.player(helper, "worn_" + name);
         player.getEnderChestInventory().clearContent();
@@ -72,7 +72,7 @@ public final class WornStorageFillGameTests {
         return player;
     }
 
-    private static void wear(ServerPlayer player, String identifier, ItemStack stack) {
+    public static void wear(ServerPlayer player, String identifier, ItemStack stack) {
         var handler = CuriosApi.getCuriosInventory(player).flatMap(inventory -> inventory.getStacksHandler(identifier)).orElse(null);
         check(handler != null && handler.getSlots() > 0, "the player has a '" + identifier + "' curio slot");
         handler.getStacks().setStackInSlot(0, stack);
@@ -83,7 +83,7 @@ public final class WornStorageFillGameTests {
         return RecipeFillService.execute(player, player.containerMenu.containerId, token, CRAFTING_TABLE, 1);
     }
 
-    private static ItemStack ironBackpack() {
+    public static ItemStack ironBackpack() {
         ItemStack backpack = new ItemStack(item("sophisticatedbackpacks", "iron_backpack"));
         // The pack's Iron backpack: 54 inventory slots (dumped from the owner's player data).
         backpack.set(ModCoreDataComponents.NUMBER_OF_INVENTORY_SLOTS.get(), 54);

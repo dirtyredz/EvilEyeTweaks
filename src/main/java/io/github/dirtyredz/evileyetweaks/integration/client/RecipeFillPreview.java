@@ -61,6 +61,7 @@ final class RecipeFillPreview {
                     List.of(new RecipeFillAssembly.External(available, index -> true)), Set.of(), RecipeFillFacts.MAX).plan();
             return plan.filled() ? (int) Math.min(Integer.MAX_VALUE, plan.batches()) : 0;
         } catch (RuntimeException ex) {
+            org.slf4j.LoggerFactory.getLogger(RecipeFillPreview.class).warn("Recipe fill preview of {} failed", recipeId, ex);
             return 0;
         }
     }

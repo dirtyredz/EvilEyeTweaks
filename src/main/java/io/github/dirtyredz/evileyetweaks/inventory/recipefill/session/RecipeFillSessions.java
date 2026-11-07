@@ -86,11 +86,20 @@ public final class RecipeFillSessions {
         }
         long token = TOKENS.incrementAndGet();
         STATES.put(player, new State(player.containerMenu, player.containerMenu.containerId, token, availability, now));
+        send(player, payload(player, token, availability));
+        return token;
+    }
+
+    /** The state a client would receive for the open menu right now (live carried storage), without touching any session. */
+    public static RecipeFillStatePayload currentPayload(ServerPlayer player) {
+        return payload(player, 1, availability(CarriedIngredientSources.bind(player)));
+    }
+
+    private static RecipeFillStatePayload payload(ServerPlayer player, long token, Availability availability) {
         List<RecipeFillStatePayload.Entry> entries = new ArrayList<>();
         availability.counts().forEach((key, count) -> entries.add(
                 new RecipeFillStatePayload.Entry(availability.prototypes().get(key), (int) Math.min(Integer.MAX_VALUE, count))));
-        send(player, RecipeFillStatePayload.bounded(player.containerMenu.containerId, token, entries, player.registryAccess()));
-        return token;
+        return RecipeFillStatePayload.bounded(player.containerMenu.containerId, token, entries, player.registryAccess());
     }
 
     private static void send(ServerPlayer player, RecipeFillStatePayload payload) {
