@@ -168,7 +168,10 @@ EquipmentStorageRequestPayload(containerId, target) -> EquipmentStorageTransitio
   invalidates. The source's own inventory slot is a `SourceLockedSlot` (no pick-up, no swap on its hotbar key or
   offhand 40).
 - **Backpack.** `EmbeddedBackpackMenu` is Sophisticated's own `BackpackContainer` over the real context; only
-  `getType`, `stillValid` and `openSettings` are overridden, so slots, upgrades, sorting and sync stay native.
+  the type, validity, storage-access/kind/session/capacity, locked-slot and settings hooks are overridden (`getType`, `stillValid`,
+  `storageAccess`, `openSettings`, `storageKind`, `storageSession`, `storageCapacity`, `lockedMenuSlot`), so slots, upgrades, sorting
+  and sync stay native. `EmbeddedBackpackUpgradeGameTests` pins the upgrade-slot/upgrade-container contract the client's Backpack
+  dock relies on (native slot ids beyond `menu.slots`, crafting container, enable state, removal while open); no server behaviour added.
   **Settings round trip:** `openSettings` flags the player; when Sophisticated reopens a plain `BackpackContainer` (settings
   close sends an empty `BackpackOpenPayload`) the next server task replaces it with the embedded menu over the same
   context, carrying the cursor. Any other menu or logout clears the flag.
