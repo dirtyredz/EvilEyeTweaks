@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -49,7 +50,7 @@ public final class RecipeFillSessions {
     public static void register() {
         SnapshotLifecycle.revokeOn(STATES::remove);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, event -> {
-            if (event.getEntity() instanceof ServerPlayer player && player.connection != null
+            if (event.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer) && player.connection != null
                     && player.connection.hasChannel(RecipeFillStatePayload.TYPE)) publish(player, false);
         });
     }
@@ -93,7 +94,8 @@ public final class RecipeFillSessions {
     }
 
     private static void send(ServerPlayer player, RecipeFillStatePayload payload) {
-        if (player.connection != null && player.connection.hasChannel(RecipeFillStatePayload.TYPE)) {
+        // Fake players (machines, GameTests) have a connection without a channel: never ask it about channels.
+        if (!(player instanceof FakePlayer) && player.connection != null && player.connection.hasChannel(RecipeFillStatePayload.TYPE)) {
             PacketDistributor.sendToPlayer(player, payload);
         }
     }
