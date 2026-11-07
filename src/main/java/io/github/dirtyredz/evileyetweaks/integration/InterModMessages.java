@@ -42,6 +42,7 @@ public final class InterModMessages {
                 case io.github.dirtyredz.evileyetweaks.integration.client.EquipmentStorageClientBridge.SCREEN_FACTORY ->
                         client ? io.github.dirtyredz.evileyetweaks.integration.client.EquipmentStorageClientBridge::acceptScreenFactory : null;
                 case ClientSinks.EQUIPMENT_STORAGE_STATUS -> ClientSinks::acceptStorageStatus;
+                case ClientSinks.RECIPE_FILL_STATUS -> ClientSinks::acceptRecipeFillStatus;
                 default -> null;
             };
             if (handler == null) {

@@ -10,13 +10,11 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import net.p3pp3rf1y.sophisticatedbackpacks.common.gui.BackpackContext;
-import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 /**
- * Sophisticated Backpacks discovery and opening for the embedded tab. Every Sophisticated type lives in this package;
+ * Sophisticated Backpacks discovery and opening for the embedded tab, and the carried backpack for the recipe fill. Every Sophisticated type lives in this package;
  * callers reach it only through {@code StorageIntegrations} after the loader check.
  */
 public final class BackpackStorageAdapter {
@@ -27,17 +25,15 @@ public final class BackpackStorageAdapter {
         return stack.getItem() instanceof BackpackItem;
     }
 
-    /**
-     * The context of the backpack Sophisticated's own open key would open (the first one
-     * {@code PlayerInventoryProvider.runOnBackpacks} meets, inventory and Curios back slot alike), or null.
-     */
+    /** The context of the backpack Sophisticated's own open key would open ({@link BackpackDiscovery}), or null. */
     public static BackpackContext.Item firstBackpack(ServerPlayer player) {
-        AtomicReference<BackpackContext.Item> found = new AtomicReference<>();
-        PlayerInventoryProvider.get().runOnBackpacks(player, (stack, handlerName, identifier, slot) -> {
-            found.set(new BackpackContext.Item(handlerName, identifier, slot));
-            return true;
-        });
-        return found.get();
+        BackpackDiscovery.Found found = BackpackDiscovery.first(player);
+        return found == null ? null : found.context();
+    }
+
+    /** The carried backpack as a withdrawal-only recipe ingredient source ({@link CarriedBackpackSource}), or null. */
+    public static io.github.dirtyredz.evileyetweaks.inventory.recipefill.source.CarriedIngredientSource ingredients(ServerPlayer player) {
+        return CarriedBackpackSource.bind(player);
     }
 
     /** The opening of the first backpack, or null when the player carries none. Opening never moves the cursor. */

@@ -20,6 +20,9 @@ import java.util.function.Consumer;
  *       player's cosmetic armour display document {@code {Removed, SkinMask, Items: [{Slot 0..3 feet..head, ...stack}]}}.</li>
  *   <li>{@code equipment_storage_status_v1}: a {@code Supplier} of {@code Consumer<String>}; receives the target token
  *       ({@code equipment}, {@code backpack}, {@code ender}, {@code trash}) of a refused panel tab switch.</li>
+ *   <li>{@code recipe_fill_status_v1}: a {@code Supplier} of {@code Consumer<String>}; receives the outcome of each recipe
+ *       fill request ({@code filled}, {@code missing}, {@code no_space}, {@code limit}, {@code blocked}, {@code stale},
+ *       {@code unsupported}).</li>
  * </ul>
  *
  * Sinks run on the client main thread. Without a registered sink the payloads are dropped.
@@ -29,11 +32,13 @@ public final class ClientSinks {
     public static final String FOOD_SNAPSHOTS = "food_snapshots";
     public static final String COSMETIC_ARMOR_DISPLAY = "cosmetic_armor_display_v1";
     public static final String EQUIPMENT_STORAGE_STATUS = "equipment_storage_status_v1";
+    public static final String RECIPE_FILL_STATUS = "recipe_fill_status_v1";
 
     private static volatile Consumer<ItemStack> pickupSink;
     private static volatile BiConsumer<Float, Float> foodSink;
     private static volatile BiConsumer<UUID, CompoundTag> cosmeticSink;
     private static volatile Consumer<String> storageStatusSink;
+    private static volatile Consumer<String> recipeFillStatusSink;
 
     private ClientSinks() {
     }
@@ -99,6 +104,22 @@ public final class ClientSinks {
         Consumer<String> sink = storageStatusSink;
         if (sink != null) {
             sink.accept(target);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    static boolean acceptRecipeFillStatus(Object sink) {
+        if (sink instanceof Consumer<?> consumer) {
+            recipeFillStatusSink = (Consumer<String>) consumer;
+            return true;
+        }
+        return false;
+    }
+
+    public static void deliverRecipeFillStatus(String outcome) {
+        Consumer<String> sink = recipeFillStatusSink;
+        if (sink != null) {
+            sink.accept(outcome);
         }
     }
 }

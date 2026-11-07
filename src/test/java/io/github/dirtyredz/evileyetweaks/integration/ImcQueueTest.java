@@ -24,6 +24,7 @@ class ImcQueueTest {
         values.put("pickup_receipts",(Consumer<Object>)v->{});
         values.put("food_snapshots",(BiConsumer<Object,Object>)(a,b)->{});
         values.put("cosmetic_armor_display_v1",(BiConsumer<Object,Object>)(a,b)->{});
+        values.put("recipe_fill_status_v1",(Consumer<Object>)v->{});
         var supplied=new AtomicInteger();
         queue.add(new InterModComms.IMCMessage("unknown","evileye_tweaks","settings_sink_v1",()->{fail("unknown sender evaluated");return null;}));
         queue.add(new InterModComms.IMCMessage("evileye_client","evileye_tweaks","settings_provider_v1",()->{fail("client cannot supply server provider");return null;}));
@@ -38,6 +39,7 @@ class ImcQueueTest {
         assertSame(values.get("pickup_receipts"),read(ClientSinks.class,"pickupSink"));
         assertSame(values.get("food_snapshots"),read(ClientSinks.class,"foodSink"));
         assertSame(values.get("cosmetic_armor_display_v1"),read(ClientSinks.class,"cosmeticSink"));
+        assertSame(values.get("recipe_fill_status_v1"),read(ClientSinks.class,"recipeFillStatusSink"));
         var registry=(io.github.dirtyredz.evileyetweaks.settings.catalog.OwnedConfigRegistry)read(io.github.dirtyredz.evileyetweaks.settings.SettingsRegistration.class,"REGISTRY");
         assertNotNull(registry.get("evileye_essentials"));
         assertEquals(1,registry.providers().size());

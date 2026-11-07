@@ -5,6 +5,7 @@ import io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated.Backp
 import io.github.dirtyredz.evileyetweaks.integration.storage.sophisticated.BackpackStorageAdapter;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageKind;
 import io.github.dirtyredz.evileyetweaks.inventory.equipment.storage.StorageRules;
+import io.github.dirtyredz.evileyetweaks.inventory.recipefill.source.CarriedIngredientSources;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,7 +18,8 @@ import java.util.function.BooleanSupplier;
 /**
  * Loader gate for the storage-mod adapters. Names no storage-mod type: an adapter class is touched only after its
  * mod is known to be loaded, so the pack runs without either mod. Registers the adapters into the core's
- * {@link StorageRules} port; the core imports nothing from this package.
+ * {@link StorageRules} port and the recipe fill's {@link CarriedIngredientSources} port; neither core imports anything
+ * from this package.
  */
 public final class StorageIntegrations {
     public static final String SOPHISTICATED_BACKPACKS = "sophisticatedbackpacks";
@@ -26,14 +28,16 @@ public final class StorageIntegrations {
     private StorageIntegrations() {
     }
 
-    /** Registers each loaded mod's adapter into {@link StorageRules} and its game-bus listeners. */
+    /** Registers each loaded mod's adapter into {@link StorageRules}, its carried ingredient source and its listeners. */
     public static void register() {
         if (ModList.get().isLoaded(SOPHISTICATED_BACKPACKS)) {
             StorageRules.register(StorageKind.BACKPACK, new BackpackRules());
             BackpackSettingsReturn.register();
+            CarriedIngredientSources.register(SOPHISTICATED_BACKPACKS, CarriedIngredientSources.BACKPACK, BackpackStorageAdapter::ingredients);
         }
         if (ModList.get().isLoaded(ENDER_CHESTS)) {
             StorageRules.register(StorageKind.ENDER, new EnderRules());
+            CarriedIngredientSources.register(ENDER_CHESTS, CarriedIngredientSources.POUCH, EnderStorageAdapter::pouchIngredients);
         }
     }
 

@@ -74,6 +74,7 @@ public final class EvilEyeTweaks {
         io.github.dirtyredz.evileyetweaks.inventory.transfer.MenuTransfers.register();
         io.github.dirtyredz.evileyetweaks.inventory.sorting.MenuSorting.register();
         io.github.dirtyredz.evileyetweaks.inventory.refill.AutoRefill.register();
+        io.github.dirtyredz.evileyetweaks.inventory.recipefill.session.RecipeFillSessions.register();
         CosmeticArmorLifecycle.register();
         modBus.addListener(InterModEnqueueEvent.class, CosmeticArmorImportBridge::enqueue);
         if (FMLEnvironment.dist.isClient()) {
@@ -82,6 +83,7 @@ public final class EvilEyeTweaks {
             io.github.dirtyredz.evileyetweaks.integration.settings.SettingsClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.client.TransferClientBridge.register(modBus);
             io.github.dirtyredz.evileyetweaks.integration.client.SortClientBridge.register(modBus);
+            io.github.dirtyredz.evileyetweaks.integration.client.RecipeFillClientBridge.register(modBus);
             modBus.addListener(InterModEnqueueEvent.class, io.github.dirtyredz.evileyetweaks.integration.client.RefillClientBridge::enqueue);
         }
     }

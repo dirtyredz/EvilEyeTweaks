@@ -57,6 +57,17 @@ public final class TweaksNetwork {
                 io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentTrashRequestPayload.TYPE,
                 io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentTrashRequestPayload.STREAM_CODEC,
                 io.github.dirtyredz.evileyetweaks.inventory.equipment.switching.EquipmentTrashRequestPayload::handle);
+        // Recipe fill from carried storage (0.14.0): its own optional channel; every existing version is unchanged.
+        PayloadRegistrar recipeFill = event.registrar("recipe_fill").versioned("1").optional();
+        recipeFill.playToClient(io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillStatePayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillStatePayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillStatePayload::handle);
+        recipeFill.playToServer(io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillRequestPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillRequestPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillRequestPayload::handle);
+        recipeFill.playToClient(io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillResultPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillResultPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillResultPayload::handle);
         PayloadRegistrar registrar = event.registrar(EvilEyeTweaks.MOD_ID).versioned(PROTOCOL_VERSION).optional();
         registrar.playToClient(PickupReceiptPayload.TYPE, PickupReceiptPayload.STREAM_CODEC, PickupReceiptPayload::handle);
         registrar.playToClient(FoodSnapshotPayload.TYPE, FoodSnapshotPayload.STREAM_CODEC, FoodSnapshotPayload::handle);

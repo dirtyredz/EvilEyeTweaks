@@ -5,8 +5,6 @@ import io.github.dirtyredz.evileyetweaks.config.TweaksConfig;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
@@ -41,12 +39,7 @@ public final class SnapshotSessions {
             if (event.getEntity() instanceof ServerPlayer player && player.connection != null
                     && PUBLISHERS.stream().anyMatch(publisher -> player.connection.hasChannel(publisher.channel()))) publish(player);
         });
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> SESSIONS.remove(event.getEntity()));
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, event -> SESSIONS.remove(event.getOriginal()));
-        // Close/open may both occur between publisher ticks, including reuse of a menu object.
-        NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Close.class, event -> SESSIONS.remove(event.getEntity()));
-        NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, event -> SESSIONS.remove(event.getEntity()));
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, event -> SESSIONS.remove(event.getEntity()));
+        SnapshotLifecycle.revokeOn(SESSIONS::remove);
     }
 
     public static void addPublisher(Publisher publisher) {
