@@ -190,10 +190,17 @@ Core `qWurdalj`. Inspected by disassembly; compile-only. The version number alon
 ## Sophisticated Backpacks 3.26.20.2244 and Core 1.5.28.2458 (0.12.0)
 
 Compile-only (Modrinth Maven, loader-gated). Surfaces used: `BackpackContainer` (constructed over the real backpack context;
-the embedded menu overrides only `getType`, `stillValid`, `openSettings`), `BackpackContainer.openSettings` ->
+the embedded menu overrides `stillValid`, `storageAccess`, `getType`, `openSettings`, `storageKind`, `storageSession`,
+`storageCapacity` and `lockedMenuSlot`; everything else is native), `BackpackContainer.openSettings` ->
 `BackpackSettingsContainerMenu`. Closing the settings menu sends an empty `BackpackOpenPayload`, which reopens a native
 `BackpackContainer` over the context; `PlayerContainerEvent.Open` is how `BackpackSettingsReturn` notices it and swaps in the
 embedded menu. Re-check these when the pins move.
+
+Upgrade surface (same pins): `EmbeddedBackpackUpgradeGameTests` (opt-in storage contract) pins what Evil Eye Client 0.15.0's Backpack
+dock relies on, with no server change: upgrade slots and upgrade-container slots are addressed by native slot ids beyond
+`menu.slots` (they live in `upgradeSlots`, resolved by `getSlot`); installing or removing an upgrade through those ids creates or
+removes `getUpgradeContainers()` entries (crafting container: 9 grid slots + result); the enabled flag set through
+`setUpgradeEnabled` / the client-data packet persists in the backpack; removing an upgrade while its container is open loses nothing.
 
 Added for 0.13.0 (same pins: sophisticated-core 1.21.1-1.5.28.2458, backpacks 1.21.1-3.26.20.2244): `StorageContainerMenuBase.sort()`
 (native storage sort, run by `MenuSorting` instead of the planner), `isStorageInventorySlot`, `isInfiniteSlot`,
