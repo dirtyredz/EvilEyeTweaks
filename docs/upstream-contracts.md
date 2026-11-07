@@ -210,3 +210,18 @@ Added for 0.13.0 (same pins: sophisticated-core 1.21.1-1.5.28.2458, backpacks 1.
   `EquipmentStorageTransitions.request(player, id, Target.TRASH)`. Refusals reuse the storage-v1 state payload. The storage-v1
   request/state wire format is unchanged (`Target` token "trash" exists but is never sent by a client over storage-v1).
   Opening data of the trash menu: storage header plus capacity varint 36.
+
+## Recipe fill surfaces (0.14.0)
+
+- **Sophisticated Core 1.5.28.2458 / Backpacks 3.26.20.2244:** `PlayerInventoryProvider.runOnBackpacks` (selection; handler
+  `main` index = inventory index), `ModCoreDataComponents.STORAGE_UUID` and `LINKED_STORAGE_ENDPOINT` (skip unopened and
+  linked backpacks), `BackpackWrapper.fromStack` (cached per stack object in `StorageWrapperRepository`),
+  `InventoryHandler.getSlots/getStackInSlot/isSlotAccessible/isInfinite/extractItem(simulate)`,
+  `getInventoryPartitioner().getPartBySlot(i) instanceof IInventoryPartHandler.Default` (plain physical slot), and
+  `InventoryHandler.setSlotStacks(Map, Set)`: sets every stack, then updates slot NBT and saves once (when persistent), then
+  runs change listeners; no extraction or slot-change upgrade runs. Re-check all of these when the pins move.
+- **EnderChests 1.21.1-1.0:** the Pouch's backing is `player.getEnderChestInventory()`; access needs
+  `Configs.ACCESS_SETTINGS.allowEnderPouch`; worn Pouches through `EnderChests.CURIO_SCANNER`.
+- **Vanilla 1.21.1:** `CraftingMenu` and `InventoryMenu` grids are `CraftingContainer` slots whose writes call
+  `slotsChanged` (result recompute); `ShapedRecipe.getWidth/getHeight/getIngredients`, `ShapelessRecipe.getIngredients`,
+  `Recipe.isSpecial`, `CraftingInput.of` and `recipe.matches` for the final check.

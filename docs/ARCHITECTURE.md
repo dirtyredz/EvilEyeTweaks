@@ -258,3 +258,34 @@ MATCHING=1. The client bridge checks hasChannel before sending. The version-1 re
 ALL. IMC transfer_request_v2 is Function<CompoundTag, Boolean> with ToPlayer and Matching booleans.
 Both senders consume the same transfer/sort snapshot token. Storage classification, preflight, deny
 policy, conservation, Dank bulk commits and Iron Chests physical backing rules are unchanged.
+
+## Recipe fill (0.14.0)
+
+Viewer -> IMC -> optional `recipe_fill` v1 channel -> own token domain -> complete plan -> one commit.
+
+- **Client (Evil Eye Client).** EMI's selected fill handler is replaced for recipes this mod previews on the open menu.
+  The "+" sends one `RecipeFillRequestPayload(container, token, recipe id, amount)`; no items, slots or variants.
+- **Bridge.** `integration/client/RecipeFillClientBridge` holds the published token and carried availability bound to the
+  menu object and connection, and offers preview, availability and request callbacks by IMC. `RecipeFillPreview` runs the
+  same assembly and planner on the client's copies (a MAX request) and caches per menu state id, availability revision and
+  recipe. Ownership does not depend on the token, so a spent token refuses instead of falling back.
+- **Sessions.** `session/RecipeFillSessions`: per player the eligible menu (`menu/CraftingMenuAccess`: exactly
+  `CraftingMenu`, `InventoryMenu`, `EquipmentMenu`), a consume-once token and carried availability totalled per key.
+  Published on open, every 10 ticks when availability changed, and right after each attempt; bounded to 512 entries and
+  about 256 KiB (`complete=false` beyond). Revoked by `inventory/actions/SnapshotLifecycle` (shared with `SnapshotSessions`).
+- **Service.** `RecipeFillService.execute`: claim (spent before any other check), eligibility (alive, not spectator,
+  menu valid, empty cursor), server recipe lookup (`RecipeType.CRAFTING`), `recipe/CraftingRecipeLayout` (cells for the
+  grid size), bind carried sources (`source/CarriedIngredientSources`, priority order, physical aliases removed), plan, check
+  the final grid with `recipe.matches`, commit.
+- **Assembly and planner.** `RecipeFillAssembly` turns slots into `InventoryPlan.Slot` facts (keys are
+  `InventoryStackKey`, capacities from each slot's own rules, carriers locked, storage withdrawal-only) and the plan back
+  into stacks. `planning/RecipeFillPlanner` (pure): binary search on batches over a bounded backtracking assignment (one key
+  per cell; current key first, then by supply), then withdrawals in order and leftover placement (merge, then empty slots),
+  then a conservation, capacity and withdrawal-only self-check. Budget exhaustion is `LIMIT`, never a partial plan.
+- **Commit.** `session/RecipeFillCommit`: re-entry guard; preflight menu identity, cursor, every menu slot against its
+  planning copy, `mayPickup`/`mayPlace`/capacity of changed slots, and `unchanged()` of every source with withdrawals;
+  then source withdrawals, player slots, grid; `slotsChanged` and `broadcastChanges` recompute and sync the result.
+- **Sources.** `integration/storage/sophisticated/CarriedBackpackSource` (bound to the stack object, place, wrapper and
+  handler; writes with `InventoryHandler.setSlotStacks`) and `integration/storage/enderchests/CarriedPouchSource` (vanilla
+  ender inventory through `EnderSourceResolver`, Pouch only), registered by `StorageIntegrations` behind the loader gates.
+  Future Dank support would be another source adapter with its own identity, snapshot and bulk-commit proof; none exists.

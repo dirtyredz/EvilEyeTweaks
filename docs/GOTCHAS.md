@@ -129,3 +129,21 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
   unsolicited storage-v1 state: a 0.12 client cannot decode it.
 - **Backpacks over 108 slots (Netherite: 120):** the sort index list is capped at `StorageTopology.MAX_STORAGE_INDICES` (108) for
   native sort, so the middle-click key over a storage slot past 108 does nothing; the rail button still sorts the whole backpack.
+
+## Recipe fill (0.14.0)
+
+- **Never build a hidden backpack menu or write to an unopened backpack.** `BackpackContainer`'s constructor and writes to a
+  backpack without `STORAGE_UUID` create storage. `CarriedBackpackSource` skips such backpacks (they are empty).
+- **Menu indices cannot name external slots.** Planner slot ids are transaction-local; carried sources map list indices to
+  their own physical slots. Do not reuse sort/transfer's 108-index wire bounds for hidden storage.
+- **Previews need carried availability.** Without the published state an external-only recipe looks unfillable and the "+"
+  stays disabled; the state is published when the menu opens, not only after a click.
+- **A spent or pending token must refuse, not fall back.** Ownership comes from the preview (menu and recipe supported on a
+  negotiated connection), never from token presence, or EMI's native fill would run as a second transfer.
+- **Fake players have no channel.** `Connection.hasChannel` throws on a fake player's connection (null netty channel);
+  `RecipeFillSessions` skips fake players before asking.
+- **Result slots are derived.** GameTest multisets exclude `ResultSlot`s; the fill never takes the output.
+- **Storage contract tests are opt-in and not among build-host's fixed commands.** `CarriedStorageFillGameTests` compiles and runs only
+  with `-PstorageContractTests`; build-host's `evileyetweaks-gametest` does not pass it.
+- **build-host syncs from a mapped directory.** A linked worktree under `.worktrees/EvilEyeTweaks/<branch>` is not a mapped root;
+  sync the branch by ref from the main checkout (`anu_sync {ref: "<branch>"}`).

@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-11-07 - Recipe fill: own token domain, server-planned, withdrawal-only carried sources (0.14.0)
+
+**Decision.** (1) The recipe fill has its own token store and optional `recipe_fill` v1 channel, sharing only lifecycle
+revocation (`SnapshotLifecycle`) with sort and transfer. (2) Requests carry only container, token, recipe id and amount; the
+server resolves the recipe and plans from live state, then checks the final grid with `recipe.matches`. (3) One selected
+backpack (Sophisticated's first) and one Pouch (worn before inventory; never a Bag) are sources, withdrawal only; leftovers
+go to the player inventory or the fill is refused. (4) Only plain physical slots are withdrawn: Sophisticated's default
+partition, written in one `setSlotStacks`, and the vanilla ender inventory. (5) Client hooks EMI at the return of
+`EmiRecipeFiller.getFirstValidHandler` (see Client's decisions). **Why:** (1) sort and transfer spend all their tickets
+together and their snapshot and 108-index bounds serve another operation; (2) the server never trusts client items, and a
+token-bound copy of hidden storage would only add staleness, since planning and commit run in one server tick; (3) inserting
+into storage runs filters, voiding and upgrades and makes no-space refusals unpredictable; aggregating every carried
+container blurs carrier and source identity; Bags are shared with other players; (4) `extractItem` fires extraction
+upgrades and slot writes fire slot-change upgrades between writes, so a half-written state would be observable; unknown
+partitions are excluded rather than trusted. **Rejected:** widening `StorageAccess.classify` or the sort payloads;
+viewer-supplied variant choices (the server keeps the grid's variant, else the most plentiful); a hidden backpack menu (its
+constructor mutates state); a config switch (the client asks only when both sides are 0.14.0); using DankRecipeTransfer.
+
 ## 2026-11-07 - Panel Trash Can, trash-v1 and self-classifying menus (0.13.0)
 
 **Decision.** (1) The trash tab is authorised by the live `/trashcan` command node (root exists and `canUse`) through

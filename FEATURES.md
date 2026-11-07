@@ -255,6 +255,29 @@ Shift-click. Matching tops up compatible stacks before putting matching overflow
 an empty destination moves nothing. Both directions use storage and the 27-slot main inventory.
 Older Client requests retain ALL. All existing eligibility, denylist, token and storage safeguards apply.
 
+## Recipe fill from carried storage (`inventory/recipefill/`, since 0.14.0)
+
+With Evil Eye Client 0.14.0 and EMI (including recipes JEI shows through EMI's bridge), the recipe "+" fills the crafting
+grid from the grid itself, your main inventory and hotbar, your carried Sophisticated Backpack and your Ender Pouch.
+- Grids: crafting table, the vanilla 2x2 inventory grid and the equipment panel's 2x2 grid. Other menus (including modded
+  subclasses of the vanilla ones) keep the viewer's own fill.
+- Recipes: registered ordinary shaped and shapeless crafting recipes. Special recipes (dyeing, map cloning...) and anything
+  the viewer shows under a synthetic id keep the viewer's own handling. Shaped patterns go to the top-left corner.
+- Amounts, as EMI defines them: "+" adds one batch to a grid that already holds the recipe (a grid holding anything else
+  counts as zero and is cleared); Shift fills as many batches as fit; Ctrl alone is an ordinary "+".
+- Order: the grid's own items, then inventory (main before hotbar), then the backpack, then the Pouch. Exact item and
+  component identity; a variant already in the grid is kept, otherwise the most plentiful one is used.
+- Backpack: the one Sophisticated's open key would open (inventory or Curios back slot). Only accessible, non-infinite,
+  plain storage slots give items; stack-upgraded slots work. A backpack that was never opened is skipped (its storage is
+  never created). Linked-storage backpacks are skipped.
+- Pouch: your own ender inventory, only while a Pouch is worn or in the inventory and `allowEnderPouch` is on. Ender Bags
+  are never used.
+- All or nothing, decided on the server: items displaced from the grid go back to the player inventory (merged first);
+  the backpack and Pouch only ever give items. If leftovers do not fit, or anything changed, nothing moves. The fill never
+  takes the result or crafts. The backpack and Pouch items themselves are never ingredients.
+- Without Client 0.14.0, the `recipe_fill` channel or EMI, and for unsupported recipes or menus, the viewer's own fill is used.
+- No config switch of its own (it needs Client 0.14.0 to be asked at all).
+
 ## Panel Trash Can and panel sort (0.13.0)
 
 - **Trash Can tab.** With Evil Eye Client 0.13.0 and Evil Eye Essentials (which owns `/trashcan`) the panel gains a Trash Can
