@@ -194,3 +194,19 @@ the embedded menu overrides only `getType`, `stillValid`, `openSettings`), `Back
 `BackpackSettingsContainerMenu`. Closing the settings menu sends an empty `BackpackOpenPayload`, which reopens a native
 `BackpackContainer` over the context; `PlayerContainerEvent.Open` is how `BackpackSettingsReturn` notices it and swaps in the
 embedded menu. Re-check these when the pins move.
+
+Added for 0.13.0 (same pins: sophisticated-core 1.21.1-1.5.28.2458, backpacks 1.21.1-3.26.20.2244): `StorageContainerMenuBase.sort()`
+(native storage sort, run by `MenuSorting` instead of the planner), `isStorageInventorySlot`, `isInfiniteSlot`,
+`isInaccessibleSlot` (storage-slot filtering in `BackpackStorageAccess`) and `StorageInventorySlot.getMaxStackSize(ItemStack)`
+(per-slot capacity incl. stack upgrades).
+
+## Evil Eye Essentials `/trashcan` and the trash-v1 channel (0.13.0)
+
+- **Essentials contract (read, not imported).** A Brigadier root literal `trashcan` on the server's live command dispatcher; the
+  trash is offered iff the node exists and `node.canUse(player.createCommandSourceStack())`. Essentials is unchanged and keeps
+  its feature switch and permissions. IMC token `trash` (client bridge request) maps to the `equipment_trash` channel; a
+  connection without it returns false and Evil Eye Client runs `/trashcan`.
+- **Channel `equipment_trash` v1** (optional, playToServer): `EquipmentTrashRequestPayload(containerId: varint, negative rejected)`, runs
+  `EquipmentStorageTransitions.request(player, id, Target.TRASH)`. Refusals reuse the storage-v1 state payload. The storage-v1
+  request/state wire format is unchanged (`Target` token "trash" exists but is never sent by a client over storage-v1).
+  Opening data of the trash menu: storage header plus capacity varint 36.

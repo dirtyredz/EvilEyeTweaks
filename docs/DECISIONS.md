@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-07 - Panel Trash Can, trash-v1 and self-classifying menus (0.13.0)
+
+**Decision.** (1) The trash tab is authorised by the live `/trashcan` command node (root exists and `canUse`) through
+`TrashCanAdapter`, not by an Essentials IMC provider. (2) It is requested over its own optional `equipment_trash` v1 channel,
+not as a new `storage-v1` target alone. (3) Panel menus classify themselves (`StorageAccessProvider`); the embedded backpack
+sorts with Sophisticated's own sort. **Why:** (1) no Essentials change, the same test the client already uses, and Essentials'
+feature switch and permissions apply for free; (2) an old server would fail to decode an unknown target token, whereas an
+unknown channel is simply not negotiated, so 0.12 peers never send or receive TRASH; (3) classification by vanilla topology can
+never recognise the panel's own menus (the cause of dead middle-click sort), and native backpack sort honours no-sort and
+memorised slots that the planner would break. **Rejected:** an Essentials IMC provider (couples releases, needs an Essentials
+change); a storage-v1 target only (breaks old servers); widening `PlainStorageMenu.classify` to the panel menus (it fails closed
+on purpose); planner-based backpack sort.
+
 ## 2026-11-06 - Embedded storage tabs: separate menu, native reuse (0.12.0)
 
 **Decision.** (1) Backpack and Ender storage are their own menu type `evileye_tweaks:equipment_storage`, not slots in the

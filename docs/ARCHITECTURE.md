@@ -182,6 +182,27 @@ EquipmentStorageRequestPayload(containerId, target) -> EquipmentStorageTransitio
   `ClientSinks` gains `equipment_storage_status_v1`. Routed by `InterModMessages`. The menu type is a registry entry:
   server and client both need Tweaks 0.12.0.
 
+## Panel trash and self-classifying menus (0.13.0)
+
+```
+button -> EquipmentTrashRequestPayload(containerId)   (optional channel equipment_trash v1; Client sends only if negotiated)
+   -> EquipmentStorageTransitions.request(player, id, Target.TRASH) -> StorageRules (TRASH) -> TrashCanAdapter -> EquipmentStorageMenus.openTrash
+   refused -> EquipmentStorageStatePayload (storage-v1; only clients that asked can receive TRASH)
+```
+
+- **Authorisation.** `TrashCanAdapter` is registered only when Essentials is loaded. TRASH is available exactly when the server's
+  live command dispatcher has a `trashcan` root node and `node.canUse(player.createCommandSourceStack())`. Essentials keeps the
+  feature; Tweaks names no Essentials type.
+- **Menu.** `TrashStorageMenu`: 36 disposal slots over a fresh `SimpleContainer` per opening, then 27 main + 9 hotbar. Contents are
+  destroyed in `removed()`, whether the panel closes or the tab switches (a refused departure keeps them; the cursor rides the
+  handoff and is not destroyed). Quick-move uses `StorageTransferPolicy.destinations(index, 36, false)`.
+- **Self-classifying menus.** `StorageAccess.classify` asks a menu implementing `StorageAccessProvider` first (deny list still
+  applied by menu type id), else falls back to `PlainStorageMenu`'s vanilla topology. `PlainStorageMenu.mainOnly` = the 27 plain
+  main slots (container slots 9..35, exact `Slot` class). Equipment and trash menus return it; `EnderStorageMenu` returns storage +
+  main while its source is valid; `EmbeddedBackpackMenu` returns `BackpackStorageAccess` (accessible, non-infinite slots; capacity
+  from `slot.getMaxStackSize(stack)`). Backpack sort goes through `StorageAccess.nativeStorageSort()`: `MenuSorting.sort` runs
+  Sophisticated's own sort instead of the planner, and `advertised` caps the index list at 108 for such stores.
+
 ## Inventory planners
 
 The IPN foundation accepts immutable facts, not live ItemStacks. A key must include item identity and every component; tool matching uses a second key omitting only damage. An adapter must supply disjoint physical storage identities, pickup/protection eligibility and capacities intersected with placement filters. These facts are not inferred from generic menu slots.

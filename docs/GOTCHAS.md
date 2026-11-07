@@ -121,5 +121,11 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
   the runtime classpath: their join-time payloads (Sophisticated Core `sync_recent_crafted_results`, ShetiPhian Core
   `team_sync`) otherwise abort `PlayerList.placeNewPlayer`.
 - **`FakePlayer.openMenu` is a no-op.** Tests that switch menus use `PanelTestPlayer`, whose `openMenu` really switches.
-- **Storage menus are excluded from bulk sort/move-all.** Tweaks' classification fails closed on them; do not enrol them
-  without a snapshot/commit adapter that understands the source lock.
+- **Storage menus enrol in sort/move-all only through `StorageAccessProvider` (0.13.0).** Classification still fails closed for
+  any menu that does not implement it; the provider must honour the source lock (Ender returns nothing once its source is invalid).
+- **Trash contents are destroyed on leave** (close or tab switch); the cursor is not, it rides the handoff. A refused departure
+  keeps both. Never rely on the disposal slots to persist.
+- **`StorageKind.TRASH` is only ever sent to clients that requested it** (via `equipment_trash`). Do not add TRASH to any
+  unsolicited storage-v1 state: a 0.12 client cannot decode it.
+- **Backpacks over 108 slots (Netherite: 120):** the sort index list is capped at `StorageTopology.MAX_STORAGE_INDICES` (108) for
+  native sort, so the middle-click key over a storage slot past 108 does nothing; the rail button still sorts the whole backpack.

@@ -255,6 +255,16 @@ Shift-click. Matching tops up compatible stacks before putting matching overflow
 an empty destination moves nothing. Both directions use storage and the 27-slot main inventory.
 Older Client requests retain ALL. All existing eligibility, denylist, token and storage safeguards apply.
 
+## Panel Trash Can and panel sort (0.13.0)
+
+- **Trash Can tab.** With Evil Eye Client 0.13.0 and Evil Eye Essentials (which owns `/trashcan`) the panel gains a Trash Can
+  tab (red themed by Client): 36 disposal slots over your inventory. Whatever is in the disposal slots is destroyed when you
+  leave the tab or close the panel. Available only while `/trashcan` is usable for you (Essentials' feature switch and
+  permissions apply). Client without the channel falls back to running `/trashcan`.
+- **Sort and move-all on the panel.** Middle-click sort and move-all now work in the equipment panel (main inventory) and its
+  storage tabs: Ender (sort + both transfer directions), Trash (main inventory only, never the disposal slots), Backpack
+  (transfers by the shared planner, sort by Sophisticated's own sort so no-sort/memorised slots are honoured).
+
 ## Embedded Backpack and Ender tabs (`inventory/equipment/storage/` and `switching/`, since 0.12.0, server side)
 
 With Evil Eye Client 0.12.0 the equipment panel gains Backpack and Ender tabs (this mod supplies the server menus; the
@@ -267,6 +277,6 @@ screens are Client's). Both sides need 0.12.0 (the menu type is a registry entry
 - Source lock: the item the tab is open on cannot be picked up, swapped by its hotbar key or offhand, and if it moves,
   changes or is removed the tab refuses clicks and closes.
 - Nesting rule: backpacks, Ender Pouches and Ender Bags cannot be put into ender storage (existing ones can be taken out).
-- Switching tabs keeps the screen open and the cursor item in hand. Storage menus are not part of bulk sort/move-all.
+- Switching tabs keeps the screen open and the cursor item in hand. Since 0.13.0 the storage tabs take sort and move-all (see above); in 0.12.0 they did not.
 - Fallback: without Sophisticated Backpacks or EnderChests (or with an old Client or Tweaks) there are no storage tabs;
   Client's square launchers open the native screens as before.
