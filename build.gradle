@@ -30,6 +30,8 @@ sourceSets {
         // Opt-in storage contract GameTests (-PstorageContractTests): Sophisticated Backpacks and Core on the runtime
         // classpath for that run only. Ordinary GameTests run without either storage mod.
         if (project.hasProperty("storageContractTests")) java.srcDir "src/storageGameTest/java"
+        // Both storage and Curios on the runtime classpath: the pack carries the backpack and Pouch in Curios slots.
+        if (project.hasProperty("storageContractTests") && project.hasProperty("curiosContractTests")) java.srcDir "src/wornStorageGameTest/java"
     }
 }
 

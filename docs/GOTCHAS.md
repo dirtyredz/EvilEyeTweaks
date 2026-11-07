@@ -145,5 +145,12 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
 - **Result slots are derived.** GameTest multisets exclude `ResultSlot`s; the fill never takes the output.
 - **Storage contract tests are opt-in and not among build-host's fixed commands.** `CarriedStorageFillGameTests` compiles and runs only
   with `-PstorageContractTests`; build-host's `evileyetweaks-gametest` does not pass it.
+- **Worn-storage contract needs both opt-in flags.** `-PstorageContractTests -PcuriosContractTests` also compiles
+  `src/wornStorageGameTest` (Iron backpack in the Curios `back` slot, Pouch in `belt`, as the pack carries them). Sophisticated
+  finds Curios-worn backpacks through an identifier set it refreshes only after game tick 99, so a fresh test world must be aged
+  first (`agedWorld`) or the worn backpack is invisible.
+- **EMI computes the "+" `canFill` once, in the widget constructor,** and ignores clicks while it is false; it does not re-ask
+  when carried availability arrives later. A button built before the state payload (or before a preview) stays dead until EMI
+  rebuilds the widgets.
 - **build-host syncs from a mapped directory.** A linked worktree under `.worktrees/EvilEyeTweaks/<branch>` is not a mapped root;
   sync the branch by ref from the main checkout (`anu_sync {ref: "<branch>"}`).
