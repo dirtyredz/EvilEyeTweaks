@@ -3,6 +3,7 @@ package io.github.dirtyredz.evileyetweaks.inventory.recipefill;
 import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.menu.CraftingMenuAccess;
+import io.github.dirtyredz.evileyetweaks.inventory.recipefill.menu.CraftingTableMenus;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.recipe.CraftingRecipeLayout;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.session.RecipeFillSessions;
 import net.minecraft.gametest.framework.GameTest;
@@ -118,6 +119,43 @@ public final class RecipeFillSessionGameTests {
         ServerPlayer chestPlayer = RecipeFillFixtures.player(helper, "layout_chest");
         var chest = new ChestMenu(MenuType.GENERIC_9x3, 1, chestPlayer.getInventory(), new SimpleContainer(27), 3);
         check(CraftingMenuAccess.of(chestPlayer, chest) == null, "other menus are never fill targets");
+        helper.succeed();
+    }
+
+    /** Stand-in for a mod's portable crafting menu: a CraftingMenu whose stillValid ignores the (absent) table block. */
+    private static final class PortableTable extends CraftingMenu {
+        PortableTable(int id, ServerPlayer player, ContainerLevelAccess access) {
+            super(id, player.getInventory(), access);
+        }
+
+        @Override
+        public boolean stillValid(net.minecraft.world.entity.player.Player player) {
+            return true;
+        }
+    }
+
+    @GameTest(template = EMPTY)
+    public static void craftingTableSubclassesNeedToBeNamed(GameTestHelper helper) {
+        ServerPlayer player = RecipeFillFixtures.player(helper, "portable");
+        player.getInventory().setItem(9, new ItemStack(Items.OAK_PLANKS, 64));
+        // No table block anywhere: vanilla's own stillValid would refuse, this subclass keeps itself open like Ars's.
+        PortableTable menu = new PortableTable(44, player, ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1))));
+        player.containerMenu = menu;
+        check(menu.stillValid(player), "the stand-in stays valid without a table block");
+        check(CraftingMenuAccess.of(player, menu) == null, "an unnamed CraftingMenu subclass is not a fill target");
+        check(RecipeFillSessions.publish(player, true) == 0, "and publishes no state");
+
+        CraftingTableMenus.allow(PortableTable.class.getName());
+        long token = RecipeFillSessions.publish(player, true);
+        check(CraftingMenuAccess.of(player, menu) != null, "a named subclass is a fill target");
+        check(token != 0, "and publishes state");
+        check(RecipeFillService.execute(player, 44, token, RecipeFillFixtures.CRAFTING_TABLE, 1) == RecipeFillOutcome.FILLED, "and fills");
+        check(menu.getSlot(1).getItem().getCount() == 1, "into its grid");
+
+        long next = RecipeFillSessions.publish(player, false);
+        player.containerMenu = player.inventoryMenu;
+        check(RecipeFillService.execute(player, 44, next, RecipeFillFixtures.CRAFTING_TABLE, 1) == RecipeFillOutcome.STALE,
+                "a closed menu is never filled");
         helper.succeed();
     }
 }

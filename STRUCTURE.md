@@ -23,7 +23,7 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/` — recipe fill (0.14.0): `RecipeFillService` (server claim, plan, check, commit), `RecipeFillAssembly` (slots to planner facts and back, shared with the client preview), `RecipeFillOutcome`; subpackages below
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/planning/` — pure planner: `RecipeFillFacts`, `RecipeFillPlan`, `RecipeFillPlanner`
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/recipe/` — `CraftingRecipeLayout` (shaped/shapeless recipe cells per grid size)
-- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/menu/` — `CraftingMenuAccess` (the three supported grids, both sides)
+- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/menu/` — `CraftingMenuAccess` (the three supported grids, both sides), `CraftingTableMenus` (named CraftingMenu subclasses, e.g. Ars craft)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/source/` — the carried-storage port: `CarriedIngredientSource`, `CarriedIngredientSources` (provider registry)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/session/` — `RecipeFillSessions` (own token domain, availability publisher), `RecipeFillCommit` (preflight and write)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/network/` — `recipe_fill` v1 payloads: request, state, result

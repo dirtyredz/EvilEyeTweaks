@@ -6,7 +6,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
@@ -17,8 +16,8 @@ import java.util.List;
 
 /**
  * The crafting grid of a menu a recipe fill may write to, or nothing. Only three menus qualify, by exact class: the
- * crafting table ({@link CraftingMenu}), the player's own {@link InventoryMenu} and the equipment panel's
- * {@link EquipmentMenu} (with its Curios subclass). Any other menu, a subclass of the vanilla ones included, keeps the
+ * crafting table (vanilla's {@code CraftingMenu} plus the subclasses {@link CraftingTableMenus} names), the player's own {@link InventoryMenu} and the equipment panel's
+ * {@link EquipmentMenu} (with its Curios subclass). Any other menu keeps the
  * recipe viewer's own handling. Works on both sides: the client preview and the server fill read the same slots.
  *
  * @param grid   the crafting input slots, row-major
@@ -34,7 +33,7 @@ public record CraftingMenuAccess(AbstractContainerMenu menu, CraftingContainer c
 
     /** True for the menu classes a fill may target; says nothing about the slots yet. */
     public static boolean supported(AbstractContainerMenu menu) {
-        return menu != null && (menu.getClass() == CraftingMenu.class || menu.getClass() == InventoryMenu.class
+        return menu != null && (CraftingTableMenus.isTable(menu) || menu.getClass() == InventoryMenu.class
                 || menu instanceof EquipmentMenu);
     }
 

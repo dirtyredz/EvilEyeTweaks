@@ -272,7 +272,7 @@ Viewer -> IMC -> optional `recipe_fill` v1 channel -> own token domain -> comple
   menu object and connection, and offers preview, availability and request callbacks by IMC. `RecipeFillPreview` runs the
   same assembly and planner on the client's copies (a MAX request) and caches per menu state id, availability revision and
   recipe. Ownership does not depend on the token, so a spent token refuses instead of falling back.
-- **Sessions.** `session/RecipeFillSessions`: per player the eligible menu (`menu/CraftingMenuAccess`: exactly
+- **Sessions.** `session/RecipeFillSessions`: per player the eligible menu (`menu/CraftingMenuAccess`: exactly (plus the CraftingMenu subclasses named in `menu/CraftingTableMenus`, e.g. Ars Nouveau's craft glyph menu)
   `CraftingMenu`, `InventoryMenu`, `EquipmentMenu`), a consume-once token and carried availability totalled per key.
   Published on open, every 10 ticks when availability changed, and right after each attempt; bounded to 512 entries and
   about 256 KiB (`complete=false` beyond). Revoked by `inventory/actions/SnapshotLifecycle` (shared with `SnapshotSessions`).
