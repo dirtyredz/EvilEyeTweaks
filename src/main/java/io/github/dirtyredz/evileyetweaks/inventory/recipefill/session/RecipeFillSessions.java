@@ -14,6 +14,9 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,7 +43,10 @@ public final class RecipeFillSessions {
     private record State(AbstractContainerMenu menu, int container, long token, Availability availability, int checkedAt) {
     }
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(RecipeFillSessions.class);
     private static final AtomicLong TOKENS = new AtomicLong();
+    /** The last menu whose eligibility was logged per player, so each opened menu is explained exactly once. */
+    private static final Map<ServerPlayer, AbstractContainerMenu> DIAGNOSED = new WeakHashMap<>();
     private static final Map<ServerPlayer, State> STATES = new WeakHashMap<>();
 
     private RecipeFillSessions() {
@@ -62,12 +68,30 @@ public final class RecipeFillSessions {
     }
 
     /**
+     * Logs, once per opened menu, why a fill is or is not offered on it. A menu that is silently ineligible would
+     * otherwise leave no trace on either side (the client only hears about menus the server publishes).
+     */
+    private static void diagnose(ServerPlayer player, boolean eligible) {
+        AbstractContainerMenu menu = player.containerMenu;
+        if (DIAGNOSED.get(player) == menu) return;
+        DIAGNOSED.put(player, menu);
+        if (eligible) {
+            LOGGER.info("Recipe fill menu {} ({}): eligible", menu.containerId, menu.getClass().getName());
+            return;
+        }
+        LOGGER.info("Recipe fill menu {} ({}): not eligible (alive={}, spectator={}, stillValid={}, craftingGrid={})", menu.containerId,
+                menu.getClass().getName(), player.isAlive(), player.isSpectator(), menu.stillValid(player), CraftingMenuAccess.of(player) != null);
+    }
+
+    /**
      * Issue (or keep) the token for the open menu and send it when it changed; {@code force} re-reads carried storage
      * now. Public for live GameTests, which call it without a connection.
      */
     public static long publish(ServerPlayer player, boolean force) {
         State state = STATES.get(player);
-        if (!eligible(player)) {
+        boolean eligible = eligible(player);
+        diagnose(player, eligible);
+        if (!eligible) {
             if (state != null) {
                 STATES.remove(player);
                 send(player, new RecipeFillStatePayload(player.containerMenu.containerId, 0, true, List.of()));

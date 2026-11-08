@@ -91,6 +91,7 @@ public final class RecipeFillClientBridge {
     }
 
     public static void accept(RecipeFillResultPayload payload) {
+        LOGGER.info("Recipe fill result: {}", payload.outcome().id());
         ClientSinks.deliverRecipeFillStatus(payload.outcome().id());
     }
 
@@ -107,19 +108,54 @@ public final class RecipeFillClientBridge {
 
     private static Integer preview(String recipeId) {
         var player = Minecraft.getInstance().player;
-        if (recipeId == null || player == null || !owned(player.containerMenu)) return RecipeFillPreview.UNSUPPORTED;
-        return RecipeFillPreview.batches(player, player.containerMenu, recipeId, available, revision);
+        if (recipeId == null || player == null) return RecipeFillPreview.UNSUPPORTED;
+        if (!owned(player.containerMenu)) {
+            note(player.containerMenu, recipeId, "not owned (" + ownership(player.containerMenu) + ")");
+            return RecipeFillPreview.UNSUPPORTED;
+        }
+        int batches = RecipeFillPreview.batches(player, player.containerMenu, recipeId, available, revision);
+        note(player.containerMenu, recipeId, "batches " + batches);
+        return batches;
+    }
+
+    /** Why {@link #owned} is false for {@code current}: the first failing link, for the one-line diagnostic. */
+    private static String ownership(AbstractContainerMenu current) {
+        var client = Minecraft.getInstance();
+        if (current == null) return "no menu";
+        if (current != menu) return "no state published for container " + current.containerId + " " + current.getClass().getSimpleName();
+        if (connection != client.getConnection() || client.getConnection() == null) return "connection changed";
+        if (!client.getConnection().hasChannel(RecipeFillRequestPayload.TYPE)) return "request channel not negotiated";
+        return CraftingMenuAccess.supported(current) ? "owned" : "menu not supported";
+    }
+
+    private static AbstractContainerMenu notedMenu;
+    private static final java.util.Map<String, String> NOTED = new java.util.HashMap<>();
+
+    /** Logs the verdict for {@code recipeId} on {@code current} when it differs from the last one logged (viewers ask every frame). */
+    private static void note(AbstractContainerMenu current, String recipeId, String verdict) {
+        if (current != notedMenu) {
+            notedMenu = current;
+            NOTED.clear();
+        }
+        if (!verdict.equals(NOTED.put(recipeId, verdict)) && NOTED.size() <= 64) {
+            LOGGER.info("Recipe fill preview of {} on container {}: {}", recipeId, current == null ? "none" : current.containerId, verdict);
+        }
     }
 
     private static Boolean request(CompoundTag action) {
         var player = Minecraft.getInstance().player;
         if (player == null || action == null || !owned(player.containerMenu) || token == 0
-                || !action.contains("Recipe", Tag.TAG_STRING) || !action.contains("Amount", Tag.TAG_INT)) return false;
+                || !action.contains("Recipe", Tag.TAG_STRING) || !action.contains("Amount", Tag.TAG_INT)) {
+            LOGGER.info("Recipe fill request refused locally: {}", player == null ? "no player" : token == 0 && owned(player.containerMenu)
+                    ? "token already spent (waiting for the server's next state)" : ownership(player.containerMenu));
+            return false;
+        }
         ResourceLocation recipe = ResourceLocation.tryParse(action.getString("Recipe"));
         int amount = action.getInt("Amount");
         if (recipe == null || amount < 1) return false;
         long spent = token;
         token = 0;
+        LOGGER.info("Recipe fill request sent: {} x{} on container {}", recipe, amount, player.containerMenu.containerId);
         PacketDistributor.sendToServer(new RecipeFillRequestPayload(player.containerMenu.containerId, spent, recipe, amount));
         return true;
     }
