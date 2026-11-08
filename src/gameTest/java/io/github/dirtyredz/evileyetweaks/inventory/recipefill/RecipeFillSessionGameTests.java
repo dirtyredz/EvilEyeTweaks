@@ -4,7 +4,7 @@ import io.github.dirtyredz.evileyetweaks.EvilEyeTweaks;
 import io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.menu.CraftingMenuAccess;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.menu.CraftingTableMenus;
-import io.github.dirtyredz.evileyetweaks.inventory.recipefill.recipe.CraftingRecipeLayout;
+import io.github.dirtyredz.evileyetweaks.inventory.recipefill.planning.CraftingRecipeLayout;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.session.RecipeFillSessions;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;

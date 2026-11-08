@@ -3,7 +3,7 @@ package io.github.dirtyredz.evileyetweaks.inventory.recipefill;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.menu.CraftingMenuAccess;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillRequestPayload;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.planning.RecipeFillFacts;
-import io.github.dirtyredz.evileyetweaks.inventory.recipefill.recipe.CraftingRecipeLayout;
+import io.github.dirtyredz.evileyetweaks.inventory.recipefill.planning.CraftingRecipeLayout;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.session.RecipeFillCommit;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.session.RecipeFillSessions;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.source.CarriedIngredientSource;

@@ -71,6 +71,7 @@ public final class EvilEyeTweaks {
         io.github.dirtyredz.evileyetweaks.integration.storage.StorageIntegrations.register();
         io.github.dirtyredz.evileyetweaks.integration.dank.remote.DankRemoteView.register(modBus);
         io.github.dirtyredz.evileyetweaks.integration.essentials.TrashCanAdapter.register();
+        io.github.dirtyredz.evileyetweaks.integration.ArsNouveauIntegration.register();
         io.github.dirtyredz.evileyetweaks.inventory.actions.SnapshotSessions.register();
         io.github.dirtyredz.evileyetweaks.inventory.transfer.MenuTransfers.register();
         io.github.dirtyredz.evileyetweaks.inventory.sorting.MenuSorting.register();

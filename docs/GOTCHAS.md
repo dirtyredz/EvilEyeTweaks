@@ -141,9 +141,9 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
 - **A spent or pending token must refuse, not fall back.** Ownership comes from the preview (menu and recipe supported on a
   negotiated connection), never from token presence, or EMI's native fill would run as a second transfer.
 - **A `CraftingMenu` subclass is not a crafting table until named.** Fills match the exact vanilla class; Ars Nouveau's craft glyph opens
-  `EffectCraft$CustomWorkbench` (its `stillValid` needs no table block), which `CraftingTableMenus` names by class string. A
+  `EffectCraft$CustomWorkbench` (its `stillValid` needs no table block), which `integration/ArsNouveauIntegration` names by class string (registered into `CraftingTableMenus` when Ars is loaded). A
   newly reported "+ sees Dank but not the backpack" in some mod's portable crafting window: read the server's `Recipe fill menu ...
-  not eligible (... craftingGrid=false)` line for the class, then add it there.
+  not eligible (... craftingGrid=false)` line for the class, then add it in an `integration/` adapter.
 - **Fake players have no channel.** `Connection.hasChannel` throws on a fake player's connection (null netty channel);
   `RecipeFillSessions` skips fake players before asking.
 - **Result slots are derived.** GameTest multisets exclude `ResultSlot`s; the fill never takes the output.

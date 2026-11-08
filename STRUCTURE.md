@@ -21,9 +21,8 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/sorting/` — sort planner, `MenuSorting` (claim and commit), sort-v1 request/state payloads
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/transfer/` — move-all planner, `TransferMode`, `MenuTransfers` (claim and commit), transfer-v1/v2 request and v1 state payloads
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/` — recipe fill (0.14.0): `RecipeFillService` (server claim, plan, check, commit), `RecipeFillAssembly` (slots to planner facts and back, shared with the client preview), `RecipeFillOutcome`; subpackages below
-- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/planning/` — pure planner: `RecipeFillFacts`, `RecipeFillPlan`, `RecipeFillPlanner`
-- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/recipe/` — `CraftingRecipeLayout` (shaped/shapeless recipe cells per grid size)
-- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/menu/` — `CraftingMenuAccess` (the three supported grids, both sides), `CraftingTableMenus` (named CraftingMenu subclasses, e.g. Ars craft)
+- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/planning/` — pure planner: `RecipeFillFacts`, `RecipeFillPlan`, `RecipeFillPlanner`, plus `CraftingRecipeLayout` (shaped/shapeless recipe cells per grid size)
+- `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/menu/` — `CraftingMenuAccess` (the three supported grids, both sides), `CraftingTableMenus` (the generic class-name registry of CraftingMenu subclasses; `integration/ArsNouveauIntegration` registers Ars craft when loaded)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/source/` — the carried-storage port: `CarriedIngredientSource`, `CarriedIngredientSources` (provider registry)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/session/` — `RecipeFillSessions` (own token domain, availability publisher), `RecipeFillCommit` (preflight and write)
 - `src/main/java/io/github/dirtyredz/evileyetweaks/inventory/recipefill/network/` — `recipe_fill` v1 payloads: request, state, result
@@ -59,6 +58,7 @@ Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](
 - `src/gameTest/java/io/github/dirtyredz/evileyetweaks/` — NeoForge GameTests (`GameTestFixtures` at the root, then `doors/`, `entity/`, `food/`, `integration/`, `inventory/`, `pickup/`, `settings/`, `world/`); never in the release jar
 - `src/curiosGameTest/` — opt-in Curios contract GameTests and test slot types (`./gradlew -PcuriosContractTests runGameTestServer`); not part of the default fast gate, never in the release jar
 - `src/storageGameTest/` — opt-in storage contract GameTests (`./gradlew -PstorageContractTests runGameTestServer`, Sophisticated Core/Backpacks from Modrinth Maven on the runtime classpath); never in the release jar
+- `src/wornStorageGameTest/` — opt-in worn-storage GameTests needing both Curios and storage mods (`./gradlew -PstorageContractTests -PcuriosContractTests runGameTestServer`); gated on both flags, not part of the default fast gate, never in the release jar
 - `src/inventoryGameTest/` — opt-in live Dank Storage GameTests (`./gradlew -PinventoryContractTests runGameTestServer`, cached hosted CurseMaven dependency); not part of the default fast gate, never in the release jar
 - `src/gameTest/resources/` — GameTest structures (`empty`, `plot`) and test-only coal cooking recipes
 - `docs/` — architecture, decisions, gotchas, upstream contracts, release notes

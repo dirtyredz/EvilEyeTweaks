@@ -1,4 +1,4 @@
-package io.github.dirtyredz.evileyetweaks.inventory.recipefill.recipe;
+package io.github.dirtyredz.evileyetweaks.inventory.recipefill.planning;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;

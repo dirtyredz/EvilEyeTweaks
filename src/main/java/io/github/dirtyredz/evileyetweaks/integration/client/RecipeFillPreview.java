@@ -5,7 +5,7 @@ import io.github.dirtyredz.evileyetweaks.inventory.recipefill.RecipeFillService;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.menu.CraftingMenuAccess;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.planning.RecipeFillFacts;
 import io.github.dirtyredz.evileyetweaks.inventory.recipefill.planning.RecipeFillPlan;
-import io.github.dirtyredz.evileyetweaks.inventory.recipefill.recipe.CraftingRecipeLayout;
+import io.github.dirtyredz.evileyetweaks.inventory.recipefill.planning.CraftingRecipeLayout;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
