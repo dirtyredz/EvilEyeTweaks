@@ -154,3 +154,13 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
   rebuilds the widgets.
 - **build-host syncs from a mapped directory.** A linked worktree under `.worktrees/EvilEyeTweaks/<branch>` is not a mapped root;
   sync the branch by ref from the main checkout (`anu_sync {ref: "<branch>"}`).
+
+## Dank on a dedicated-server client (0.14.2)
+
+Dank Storage keeps contents in server saved data: its item handler capability (`DankItemCapability.lookup`) returns an empty
+inventory whenever `ServerLifecycleHooks.getCurrentServer()` is null, i.e. on every client connected to a dedicated server (singleplayer
+works because the integrated server exists). Any client-side scan through `Capabilities.ItemHandler.ITEM` (Building Gadgets 2's preview
+colouring) therefore sees carried Danks as empty. `integration/dank/remote` registers a read-only provider fed by the optional
+`dank_contents` payload. It works only because `neoforge.mods.toml` orders Tweaks BEFORE `dankstorage`: item capability providers are
+asked in registration order and the first non-null answer wins, and Dank's provider never returns null. Our provider answers null
+(deferring to Dank) whenever a local server exists or the Dank was not reported. Never make the handler writable.

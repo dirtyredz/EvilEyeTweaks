@@ -68,6 +68,11 @@ public final class TweaksNetwork {
         recipeFill.playToClient(io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillResultPayload.TYPE,
                 io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillResultPayload.STREAM_CODEC,
                 io.github.dirtyredz.evileyetweaks.inventory.recipefill.network.RecipeFillResultPayload::handle);
+        // Dank contents for client-side availability checks on a dedicated server (0.14.2): its own optional channel.
+        event.registrar("dank_contents").versioned("1").optional().playToClient(
+                io.github.dirtyredz.evileyetweaks.integration.dank.remote.DankContentsPayload.TYPE,
+                io.github.dirtyredz.evileyetweaks.integration.dank.remote.DankContentsPayload.STREAM_CODEC,
+                io.github.dirtyredz.evileyetweaks.integration.dank.remote.DankContentsPayload::handle);
         PayloadRegistrar registrar = event.registrar(EvilEyeTweaks.MOD_ID).versioned(PROTOCOL_VERSION).optional();
         registrar.playToClient(PickupReceiptPayload.TYPE, PickupReceiptPayload.STREAM_CODEC, PickupReceiptPayload::handle);
         registrar.playToClient(FoodSnapshotPayload.TYPE, FoodSnapshotPayload.STREAM_CODEC, FoodSnapshotPayload::handle);
