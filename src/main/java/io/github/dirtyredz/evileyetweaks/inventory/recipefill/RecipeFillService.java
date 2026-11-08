@@ -36,6 +36,12 @@ public final class RecipeFillService {
     }
 
     public static RecipeFillOutcome execute(ServerPlayer player, int container, long token, ResourceLocation recipeId, int amount) {
+        RecipeFillOutcome outcome = attempt(player, container, token, recipeId, amount);
+        LOGGER.info("Recipe fill request {} x{} on container {}: {}", recipeId, amount, container, outcome.id());
+        return outcome;
+    }
+
+    private static RecipeFillOutcome attempt(ServerPlayer player, int container, long token, ResourceLocation recipeId, int amount) {
         if (!RecipeFillSessions.claim(player, container, token)) return RecipeFillOutcome.STALE;
         if (!player.isAlive() || player.isSpectator() || !player.containerMenu.stillValid(player)
                 || !player.containerMenu.getCarried().isEmpty()) return RecipeFillOutcome.STALE;
