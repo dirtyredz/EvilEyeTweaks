@@ -43,7 +43,12 @@ public final class RecipeFillOpenPathGameTests {
 
     @GameTest(template = EMPTY)
     public static void stateIsPublishedForATableOpenedThroughTheBlock(GameTestHelper helper) {
-        ServerPlayer player = RecipeFillFixtures.player(helper, "open_path");
+        // A real ServerPlayer: NeoForge's FakePlayer overrides openMenu to do nothing, which is why the other recipe fill tests
+        // construct menus and assign them directly and never exercise the open path.
+        ServerPlayer player = io.github.dirtyredz.evileyetweaks.GameTestFixtures.mockPlayer(helper);
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 1, 0));
+        player.moveTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+        player.getInventory().clearContent();
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.CRAFTING_TABLE);
         player.getInventory().setItem(9, new ItemStack(Items.OAK_PLANKS, 8));
@@ -66,6 +71,7 @@ public final class RecipeFillOpenPathGameTests {
             check(RecipeFillSessions.publish(player, false) != 0, "round " + round + ": the inventory menu publishes again");
             player.getInventory().setItem(9, new ItemStack(Items.OAK_PLANKS, 8));
         }
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 }
