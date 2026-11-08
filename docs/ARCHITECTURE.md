@@ -277,7 +277,7 @@ Viewer -> IMC -> optional `recipe_fill` v1 channel -> own token domain -> comple
   Published on open, every 10 ticks when availability changed, and right after each attempt; bounded to 512 entries and
   about 256 KiB (`complete=false` beyond). Revoked by `inventory/actions/SnapshotLifecycle` (shared with `SnapshotSessions`).
 - **Service.** `RecipeFillService.execute`: claim (spent before any other check), eligibility (alive, not spectator,
-  menu valid, empty cursor), server recipe lookup (`RecipeType.CRAFTING`), `recipe/CraftingRecipeLayout` (cells for the
+  menu valid, empty cursor), server recipe lookup (`RecipeType.CRAFTING`), `planning/CraftingRecipeLayout` (cells for the
   grid size), bind carried sources (`source/CarriedIngredientSources`, priority order, physical aliases removed), plan, check
   the final grid with `recipe.matches`, commit.
 - **Assembly and planner.** `RecipeFillAssembly` turns slots into `InventoryPlan.Slot` facts (keys are
