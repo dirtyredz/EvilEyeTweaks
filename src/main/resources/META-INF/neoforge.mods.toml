@@ -56,5 +56,14 @@ config="${mod_id}.slowfall.mixins.json"
     ordering="NONE"
     side="BOTH"
 
+# Optional: our Dank item handler provider must register before Dank Storage's, so a client without a local server
+# (a dedicated-server connection) reads the synced contents (see integration/dank/remote/DankRemoteView).
+[[dependencies.${mod_id}]]
+    modId="dankstorage"
+    type="optional"
+    versionRange="[20,)"
+    ordering="BEFORE"
+    side="BOTH"
+
 [[mixins]]
 config="${mod_id}.inventory_actions.mixins.json"
