@@ -273,7 +273,7 @@ Viewer -> IMC -> optional `recipe_fill` v1 channel -> own token domain -> comple
   same assembly and planner on the client's copies (a MAX request) and caches per menu state id, availability revision and
   recipe. Ownership does not depend on the token, so a spent token refuses instead of falling back.
 - **Sessions.** `session/RecipeFillSessions`: per player the eligible menu (`menu/CraftingMenuAccess`: exactly
-  `CraftingMenu`, `InventoryMenu`, `EquipmentMenu`), a consume-once token and carried availability totalled per key.
+  `CraftingMenu` (plus subclasses named in `menu/CraftingTableMenus`, e.g. Ars craft), `InventoryMenu`, `EquipmentMenu`), a consume-once token and carried availability totalled per key.
   Published on open, every 10 ticks when availability changed, and right after each attempt; bounded to 512 entries and
   about 256 KiB (`complete=false` beyond). Revoked by `inventory/actions/SnapshotLifecycle` (shared with `SnapshotSessions`).
 - **Service.** `RecipeFillService.execute`: claim (spent before any other check), eligibility (alive, not spectator,
