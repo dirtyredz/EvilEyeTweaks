@@ -26,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class RecipeFillAssemblyTest {
     @BeforeAll
     static void bootstrap() {
+        // NeoForge feature-flag init needs a (possibly empty) mod list outside a launched game.
+        net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
     }
