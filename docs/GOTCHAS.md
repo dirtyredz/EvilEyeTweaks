@@ -170,3 +170,10 @@ colouring) therefore sees carried Danks as empty. `integration/dank/remote` regi
 `dank_contents` payload. It works only because `neoforge.mods.toml` orders Tweaks BEFORE `dankstorage`: item capability providers are
 asked in registration order and the first non-null answer wins, and Dank's provider never returns null. Our provider answers null
 (deferring to Dank) whenever a local server exists or the Dank was not reported. Never make the handler writable.
+
+## Load-bearing for DankRecipeTransfer
+
+DankRecipeTransfer (separate mod, no compile dependency) recognises the equipment menus by name (its `EquipmentMenuLayout`):
+`io.github.dirtyredz.evileyetweaks.inventory.equipment.EquipmentMenu` and
+`io.github.dirtyredz.evileyetweaks.integration.curios.CuriosEquipmentMenu`. Renaming or moving either silently breaks its
+crafting-grid detection; change DankRecipeTransfer in the same step. `DankRecipeTransferContractTest` guards the names.
