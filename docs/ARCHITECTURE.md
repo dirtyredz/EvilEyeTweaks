@@ -264,6 +264,8 @@ policy, conservation, Dank bulk commits and Iron Chests physical backing rules a
 
 ## Recipe fill (0.14.0)
 
+Recipe fill's Assembly boundary preserves required cells: no matching present prototype yields MISSING before the pure planner. Preview and server both require the recipe's own match on a filled grid. Client 0.15.2 retains positive Tweaks availability precedence; zero delegates before sending to the native/Dank handler. Pending or rejected requests never start a second executor. Backpack/pouch supplies and Dank supplies are separate transactions and cannot be combined across incomplete recipes.
+
 Viewer -> IMC -> optional `recipe_fill` v1 channel -> own token domain -> complete plan -> one commit.
 
 - **Client (Evil Eye Client).** EMI's selected fill handler is replaced for recipes this mod previews on the open menu.

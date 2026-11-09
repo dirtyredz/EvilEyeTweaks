@@ -57,9 +57,11 @@ final class RecipeFillPreview {
         CraftingRecipeLayout layout = recipe == null ? null : CraftingRecipeLayout.of(recipe, access.width(), access.height());
         if (layout == null) return UNSUPPORTED;
         try {
-            RecipeFillPlan<?> plan = RecipeFillAssembly.prepare(player, access, layout,
-                    List.of(new RecipeFillAssembly.External(available, index -> true)), Set.of(), RecipeFillFacts.MAX).plan();
-            return plan.filled() ? (int) Math.min(Integer.MAX_VALUE, plan.batches()) : 0;
+            RecipeFillAssembly.Prepared prepared = RecipeFillAssembly.prepare(player, access, layout,
+                    List.of(new RecipeFillAssembly.External(available, index -> true)), Set.of(), RecipeFillFacts.MAX);
+            RecipeFillPlan<?> plan = prepared.plan();
+            return plan.filled() && CraftingRecipeLayout.matches(recipe, access.width(), access.height(),
+                    prepared.gridAfter(), player.level()) ? (int) Math.min(Integer.MAX_VALUE, plan.batches()) : 0;
         } catch (RuntimeException ex) {
             org.slf4j.LoggerFactory.getLogger(RecipeFillPreview.class).warn("Recipe fill preview of {} failed", recipeId, ex);
             return 0;

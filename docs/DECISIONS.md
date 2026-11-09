@@ -1,5 +1,9 @@
 # Decisions
 
+## 2026-11-08 - Preserve required cells at Assembly (0.14.5)
+
+Empty planner sets retain their intentional-blank meaning. Assembly refuses MISSING before planning if a required ingredient matches no present prototype, and preview uses the same final recipe-match guard as the server. Dank remains a separate executor: Client's pre-send zero-availability delegation selects it; no fallback after sending, and no combining incomplete backpack/pouch and Dank supplies.
+
 Newest first.
 
 ## 2026-11-07 - Recipe fill: own token domain, server-planned, withdrawal-only carried sources (0.14.0)

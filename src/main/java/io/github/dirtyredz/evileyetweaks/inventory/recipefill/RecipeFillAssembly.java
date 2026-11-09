@@ -114,6 +114,11 @@ public final class RecipeFillAssembly {
                 for (Map.Entry<InventoryStackKey, ItemStack> entry : prototypes.entrySet()) {
                     if (layout.accepts(cell, entry.getValue())) accepted.add(entry.getKey());
                 }
+                // Empty planner cells mean intentionally blank, never a missing required ingredient.
+                if (accepted.isEmpty()) {
+                    return new Prepared(access, gridBefore, playerBefore, List.copyOf(external), Map.copyOf(prototypes),
+                            new RecipeFillPlan<>(RecipeFillPlan.Outcome.MISSING, 0, null, null, null));
+                }
             }
             cells.add(accepted);
         }

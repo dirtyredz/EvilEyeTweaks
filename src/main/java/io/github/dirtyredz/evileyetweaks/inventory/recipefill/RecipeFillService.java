@@ -45,11 +45,18 @@ public final class RecipeFillService {
         if (!RecipeFillSessions.claim(player, container, token)) return RecipeFillOutcome.STALE;
         if (!player.isAlive() || player.isSpectator() || !player.containerMenu.stillValid(player)
                 || !player.containerMenu.getCarried().isEmpty()) return RecipeFillOutcome.STALE;
-        if (amount < 1) return RecipeFillOutcome.UNSUPPORTED;
+        if (amount < 1) {
+            LOGGER.info("Recipe fill {} refused: invalid_amount={} menu={}", recipeId, amount, player.containerMenu.getClass().getName());
+            return RecipeFillOutcome.UNSUPPORTED;
+        }
         CraftingMenuAccess access = CraftingMenuAccess.of(player);
         CraftingRecipe recipe = recipe(player.server.getRecipeManager(), recipeId);
         CraftingRecipeLayout layout = access == null || recipe == null ? null : CraftingRecipeLayout.of(recipe, access.width(), access.height());
-        if (layout == null) return RecipeFillOutcome.UNSUPPORTED;
+        if (layout == null) {
+            LOGGER.info("Recipe fill {} refused: unsupported_menu_recipe_layout menu={} grid={}x{}", recipeId,
+                    player.containerMenu.getClass().getName(), access == null ? 0 : access.width(), access == null ? 0 : access.height());
+            return RecipeFillOutcome.UNSUPPORTED;
+        }
 
         List<CarriedIngredientSource> sources = CarriedIngredientSources.bind(player);
         List<RecipeFillAssembly.External> external = new ArrayList<>();
@@ -63,11 +70,16 @@ public final class RecipeFillService {
         try {
             prepared = RecipeFillAssembly.prepare(player, access, layout, external, locked, add);
         } catch (IllegalStateException | ArithmeticException ex) {
-            LOGGER.error("Recipe fill of {} refused: the plan failed its own checks", recipeId, ex);
+            LOGGER.error("Recipe fill {} refused: invariant_failure menu={} grid={}x{}", recipeId,
+                    player.containerMenu.getClass().getName(), access.width(), access.height(), ex);
             return RecipeFillOutcome.UNSUPPORTED;
         }
         if (!prepared.plan().filled()) return RecipeFillOutcome.of(prepared.plan().outcome());
         if (!CraftingRecipeLayout.matches(recipe, access.width(), access.height(), prepared.gridAfter(), player.level())) {
+            LOGGER.warn("Recipe fill {} refused: final_grid_mismatch menu={} grid={}x{} ingredients={}", recipeId,
+                    player.containerMenu.getClass().getName(), access.width(), access.height(),
+                    prepared.gridAfter().stream().limit(9).map(stack -> stack.isEmpty() ? "empty"
+                            : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()) + " x" + stack.getCount()).toList());
             return RecipeFillOutcome.UNSUPPORTED;
         }
         return RecipeFillCommit.commit(player, prepared, sources) ? RecipeFillOutcome.FILLED : RecipeFillOutcome.STALE;

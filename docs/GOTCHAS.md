@@ -132,6 +132,8 @@ GameTestServer grants operator level 0 through its ordinary op helper. Permissio
 
 ## Recipe fill (0.14.0)
 
+- **A missing required ingredient is not a blank cell.** Assembly must refuse MISSING when a required cell has no matching present prototype. Empty planner sets mean intentionally blank cells only. Both preview and server also check the recipe's own final-grid match.
+
 - **Never build a hidden backpack menu or write to an unopened backpack.** `BackpackContainer`'s constructor and writes to a
   backpack without `STORAGE_UUID` create storage. `CarriedBackpackSource` skips such backpacks (they are empty).
 - **Menu indices cannot name external slots.** Planner slot ids are transaction-local; carried sources map list indices to

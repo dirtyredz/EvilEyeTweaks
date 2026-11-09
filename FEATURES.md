@@ -257,6 +257,8 @@ Older Client requests retain ALL. All existing eligibility, denylist, token and 
 
 ## Recipe fill from carried storage (`inventory/recipefill/`, since 0.14.0)
 
+Recipe availability (0.14.5) requires every ingredient and a final recipe match; partial cogwheel supplies report missing. With Client 0.15.2 and Dank Recipe Transfer 0.2.2, zero Tweaks availability delegates to Dank's EMI handling, including equipment 2x2 menus. A single click does not combine partial backpack/pouch and Dank supplies.
+
 With Evil Eye Client 0.14.0 and EMI (including recipes JEI shows through EMI's bridge), the recipe "+" fills the crafting
 grid from the grid itself, your main inventory and hotbar, your carried Sophisticated Backpack and your Ender Pouch.
 - Grids: crafting table, the vanilla 2x2 inventory grid and the equipment panel's 2x2 grid. Other menus (including modded

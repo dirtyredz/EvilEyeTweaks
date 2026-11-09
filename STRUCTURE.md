@@ -4,6 +4,8 @@
 
 Code map. Behaviour: [FEATURES.md](FEATURES.md). Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+`inventory/recipefill/RecipeFillAssembly` owns required-cell validation before planner input construction; its Assembly-level regression lives in `src/test/.../inventory/recipefill/RecipeFillAssemblyTest.java`.
+
 ## Layout
 
 - `src/main/java/io/github/dirtyredz/evileyetweaks/` — mod bootstrap (`EvilEyeTweaks.java`): registration only
